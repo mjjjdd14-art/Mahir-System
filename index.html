@@ -222,7 +222,9 @@ async function updateTraineeInDB(id, data) {
 function renderLogin() {
   setHeader('تسجيل الدخول الموحد');
   applyHeaderBackground();
-  const logoHtml = appSettings.logo ? `<img src="${appSettings.logo}" style="width: 80px; height: 80px; object-fit: contain; margin-bottom: 10px;">` : `<span style="font-size: 60px;">⚽</span>`;
+  
+  // التعديل هنا: إزالة الإطار الأبيض وإضافة ظل خفيف للشعار
+  const logoHtml = appSettings.logo ? `<img src="${appSettings.logo}" style="width: 100px; height: 100px; object-fit: contain; margin-bottom: 10px; background: transparent; border: none; filter: drop-shadow(0px 4px 6px rgba(255,255,255,0.2));">` : `<span style="font-size: 60px;">⚽</span>`;
 
   document.getElementById('app').innerHTML = `
     <div class="card" style="margin-top: 20px; background: #222;">
@@ -580,4 +582,4 @@ window.onload = async function() {
 };
 </script>
 </body>
-</html>
+</html>1
