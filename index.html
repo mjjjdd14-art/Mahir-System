@@ -59,7 +59,9 @@ input::placeholder { color: #999; }
 .skill-num { background: #cc0000; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; flex-shrink: 0; }
 .skill-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid #cc0000; flex-shrink: 0; transition: 0.2s; }
 .skill-img:hover { transform: scale(1.05); }
-.skill-score { background: #cc0000; color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px;}
+
+/* مؤشر التقييم (مربع الرقم) */
+.skill-score { color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px; transition: 0.3s; background: #cc0000; }
 input[type=range] { flex: 1; margin: 0; min-width: 50px; accent-color: #cc0000; }
 
 .trainee-item { display: flex; align-items: center; gap: 15px; padding: 15px; background: #222; border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; color: #eee; }
@@ -132,6 +134,14 @@ let currentUser = null;
 let localTrainees = [];
 let localEvals = [];
 let appSettings = { headerBg: "", logo: "" };
+
+// دالة لتحديد لون المؤشر بناءً على القيمة
+function getScoreColor(score) {
+  if (score <= 2) return '#dc3545'; // أحمر
+  if (score <= 5) return '#ffc107'; // أصفر
+  if (score <= 8) return '#28a745'; // أخضر
+  return '#007bff'; // أزرق
+}
 
 function setHeader(sub) { document.getElementById('headerSub').textContent = sub; }
 
@@ -366,12 +376,15 @@ async function renderEvaluate(traineeId) {
       <h3 style="margin-bottom:15px;color:#ff4d4d">تقييم ${trainee.name ? trainee.name : trainee.username}</h3>
       ${SKILLS.map((s, i) => {
         const prevScore = lastBySkill[i] ? lastBySkill[i].score : 5;
+        const color = getScoreColor(prevScore);
         return `
           <div class="skill-row">
             <div class="skill-num">${i+1}</div>
             <img src="${i+1}.jpg" class="skill-img" onclick="openModal(${i})" title="اضغط للتكبير والوصف">
-            <input type="range" min="0" max="10" value="${prevScore}" oninput="document.getElementById('sc${i}').innerText=this.value" id="sl${i}">
-            <div class="skill-score" id="sc${i}">${prevScore}</div>
+            <input type="range" min="0" max="10" value="${prevScore}" 
+              oninput="document.getElementById('sc${i}').innerText=this.value; document.getElementById('sc${i}').style.background=getScoreColor(this.value);" 
+              id="sl${i}">
+            <div class="skill-score" id="sc${i}" style="background: ${color}">${prevScore}</div>
           </div>
         `}).join('')}
       <button class="btn btn-success" id="saveEvalBtn" style="margin-top:20px" onclick="saveEval('${traineeId}', this)">💾 حفظ التقييم أونلاين</button>
