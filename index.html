@@ -41,11 +41,15 @@ header h1 { font-size: 24px; }
 .btn-secondary { background: #6c757d; color: white; }
 .btn-outline { background: white; color: #1a6fb5; border: 2px solid #1a6fb5; }
 input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; margin-bottom: 15px; }
-.skill-row { display: flex; align-items: center; gap: 15px; padding: 15px 10px; border-bottom: 1px solid #eee; }
-.skill-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid #1a6fb5; flex-shrink: 0; transition: 0.2s; }
+
+/* تنسيق صف المهارة مع الرقم */
+.skill-row { display: flex; align-items: center; gap: 10px; padding: 15px 5px; border-bottom: 1px solid #eee; }
+.skill-num { background: #0f4c81; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; flex-shrink: 0; }
+.skill-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid #1a6fb5; flex-shrink: 0; transition: 0.2s; }
 .skill-img:hover { transform: scale(1.05); }
-.skill-score { background: #1a6fb5; color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 40px; text-align: center; flex-shrink: 0;}
-input[type=range] { flex: 1.5; margin: 0; }
+.skill-score { background: #1a6fb5; color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px;}
+input[type=range] { flex: 1; margin: 0; min-width: 50px; }
+
 .trainee-item { display: flex; align-items: center; gap: 15px; padding: 15px; background: white; border-radius: 10px; margin-bottom: 10px; border: 1px solid #eee; }
 .avatar { width: 50px; height: 50px; border-radius: 50%; background: #1a6fb5; color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; flex-shrink: 0; overflow: hidden; cursor: pointer; position: relative; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -351,6 +355,7 @@ async function renderEvaluate(traineeId) {
         const prevScore = lastBySkill[i] ? lastBySkill[i].score : 5;
         return `
           <div class="skill-row">
+            <div class="skill-num">${i+1}</div>
             <img src="${i+1}.jpg" class="skill-img" onclick="openModal(${i})" title="اضغط للتكبير والوصف">
             <input type="range" min="0" max="10" value="${prevScore}" oninput="document.getElementById('sc${i}').innerText=this.value" id="sl${i}">
             <div class="skill-score" id="sc${i}">${prevScore}</div>
@@ -437,6 +442,20 @@ async function renderTrainee() {
       ${weaknesses.length ? weaknesses.map(x => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><span style="font-size:13px">${SKILLS[x.i].name}</span><span style="color:#dc3545;font-weight:bold">${x.s}/10</span></div>`).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات</p>'}
     </div>
 
+    <!-- إضافة قسم الصور والشرح للمتدرب -->
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#1a6fb5">📸 المهارات التوضيحية</h3>
+      <p style="font-size:12px;color:#666;margin-bottom:10px;">اضغط على أي مهارة لعرض الصورة والشرح</p>
+      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;">
+        ${SKILLS.map((s, i) => `
+          <div style="background:#f8f9fa; border:1px solid #eee; border-radius:8px; padding:10px; text-align:center; cursor:pointer;" onclick="openModal(${i})">
+            <img src="${i+1}.jpg" style="width:100%; height:80px; object-fit:cover; border-radius:6px; margin-bottom:5px;">
+            <div style="font-size:11px; font-weight:bold; color:#1a6fb5;">${i+1}. ${s.name}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
     <div class="card">
       <h3 style="margin-bottom:10px;color:#1a6fb5">📈 تطور الأداء</h3>
       <canvas id="lineChart" style="max-height:200px"></canvas>
@@ -492,43 +511,4 @@ async function uploadPhoto(event) {
 function showUpdateProfile() {
   const me = currentUser;
   setHeader('تعديل الملف الشخصي');
-  document.getElementById('app').innerHTML = `
-    <div class="card">
-      <h3 style="text-align:center; color:#1a6fb5; margin-bottom:20px;">تعديل البيانات</h3>
-      <label>الاسم بالعربي:</label>
-      <input id="updateName" value="${me.name || ''}" placeholder="أدخل اسمك الكامل بالعربي">
-      <label>تغيير الصورة:</label>
-      <input type="file" id="traineePhoto" accept="image/*" onchange="uploadPhoto(event)" style="display:none">
-      <button class="btn btn-primary" onclick="document.getElementById('traineePhoto').click()">📷 اختيار صورة من الهاتف</button>
-      <button class="btn btn-success" onclick="saveProfile()">💾 حفظ التغييرات</button>
-      <button class="btn btn-secondary" onclick="renderTrainee()">← رجوع</button>
-    </div>
-  `;
-}
-
-async function saveProfile() {
-  const me = currentUser;
-  const newName = document.getElementById('updateName').value.trim();
-  try {
-    await updateTraineeInDB(me.id, { name: newName });
-    me.name = newName;
-    alert('✅ تم تحديث بياناتك بنجاح.');
-    renderTrainee();
-  } catch (e) {
-    alert('❌ حدث خطأ في حفظ البيانات.');
-  }
-}
-
-window.onload = async function() {
-  setTimeout(async () => {
-    if(window.firebaseDB) {
-      await fetchSettings();
-      await fetchTrainees();
-      await fetchEvals();
-      renderLogin();
-    }
-  }, 1000);
-};
-</script>
-</body>
-</html>
+  document.getElementById('app').inner
