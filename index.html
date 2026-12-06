@@ -25,11 +25,9 @@ window.firebaseDB = { db, collection, getDocs, addDoc, query, where, deleteDoc, 
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
-/* الخلفية السوداء والحمراء */
 body { background: #111111; padding: 20px; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
 .app { width: 100%; max-width: 500px; background: #1a1a1a; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(220, 53, 69, 0.3); min-height: 80vh; border: 1px solid #333; }
 
-/* الهيدر بالألوان الحمراء والسوداء */
 header { background: #cc0000; color: white; padding: 40px 20px; text-align: center; position: relative; background-size: cover; background-position: center; transition: 0.3s; border-bottom: 3px solid #ff0000; }
 header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 1; }
 header h1, header p { position: relative; z-index: 2; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
@@ -37,11 +35,9 @@ header h1 { font-size: 24px; }
 
 .content { padding: 20px; }
 
-/* البطاقات باللون الرمادي الداكن */
 .card { background: #262626; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); color: #eee; border-right: 4px solid #cc0000; }
 .card h3, .card h4 { color: #ff4d4d !important; }
 
-/* الأزرار */
 .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: 0.2s; }
 .btn-primary { background: #cc0000; color: white; }
 .btn-primary:hover { background: #ff0000; }
@@ -50,35 +46,46 @@ header h1 { font-size: 24px; }
 .btn-secondary { background: #444; color: white; }
 .btn-outline { background: #1a1a1a; color: #ff4d4d; border: 2px solid #cc0000; }
 
-/* الحقول */
-input, select { width: 100%; padding: 12px; border: 1px solid #444; background: #333; color: white; border-radius: 8px; font-size: 15px; margin-bottom: 15px; }
-input::placeholder { color: #999; }
+input, select, textarea { width: 100%; padding: 12px; border: 1px solid #444; background: #333; color: white; border-radius: 8px; font-size: 15px; margin-bottom: 15px; font-family: inherit; }
+input::placeholder, textarea::placeholder { color: #999; }
 
-/* صف المهارات */
 .skill-row { display: flex; align-items: center; gap: 10px; padding: 15px 5px; border-bottom: 1px solid #333; color: #eee; }
 .skill-num { background: #cc0000; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; flex-shrink: 0; }
 .skill-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid #cc0000; flex-shrink: 0; transition: 0.2s; }
 .skill-img:hover { transform: scale(1.05); }
-
-/* مؤشر التقييم (مربع الرقم) */
 .skill-score { color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px; transition: 0.3s; background: #cc0000; }
+input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-radius: 4px; transition: 0.2s; padding: 0; }
 
-/* شريط التقييم (المسطرة) */
-input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-radius: 4px; transition: 0.2s; }
+.trainee-item { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 15px; background: #222; border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; color: #eee; }
+.trainee-info { flex: 1; min-width: 0; }
+.trainee-name { font-weight: bold; font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trainee-email { font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trainee-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
-.trainee-item { display: flex; align-items: center; gap: 15px; padding: 15px; background: #222; border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; color: #eee; }
 .avatar { width: 50px; height: 50px; border-radius: 50%; background: #cc0000; color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; flex-shrink: 0; overflow: hidden; cursor: pointer; position: relative; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .stat-box { background: #222; padding: 15px; border-radius: 10px; text-align: center; flex: 1; margin: 0 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); color: #eee; border-bottom: 3px solid #cc0000; }
 .stat-box .num { font-size: 24px; font-weight: bold; color: #ff4d4d; }
 
-/* النوافذ المنبثقة */
 .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; padding: 20px; }
-.modal-content { background-color: #222; padding: 20px; border-radius: 15px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(255,0,0,0.3); border: 1px solid #cc0000; color: #eee; }
+.modal-content { background-color: #222; padding: 20px; border-radius: 15px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(255,0,0,0.3); border: 1px solid #cc0000; color: #eee; max-height: 90vh; overflow-y: auto; }
 .modal-img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 10px; margin-bottom: 15px; border: 2px solid #cc0000; }
 .modal-content h3 { color: #ff4d4d; margin-bottom: 10px; font-size: 20px; }
 .modal-content p { color: #ccc; font-size: 15px; line-height: 1.6; margin-bottom: 15px; }
 .close-btn { background: #cc0000; color: white; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; width: 100%; }
+
+.progress-container { background: #333; border-radius: 10px; height: 20px; width: 100%; margin-top: 10px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #cc0000, #ff4d4d); transition: width 0.5s ease-in-out; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold; }
+.hw-preview { width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin-top: 10px; border: 1px solid #444; display: none; }
+
+/* تنسيق الواجبات */
+.hw-item { background: #222; border: 1px solid #444; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+.hw-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.hw-badge { background: #cc0000; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+.hw-status { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
+.hw-status.pending { background: #665500; color: #ffc107; }
+.hw-status.passed { background: #1a4d1a; color: #4dff4d; }
+.hw-sig { margin-top: 10px; padding: 10px; background: rgba(40, 167, 69, 0.15); border: 1px dashed #28a745; border-radius: 8px; color: #4dff4d; font-size: 13px; text-align: center; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -89,6 +96,42 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
     <h3 id="modalSkillName"></h3>
     <p id="modalSkillDesc"></p>
     <button class="close-btn" onclick="closeModal()">إغلاق</button>
+  </div>
+</div>
+
+<!-- نافذة إضافة الواجب (للمدرب فقط) -->
+<div id="hwModal" class="modal">
+  <div class="modal-content">
+    <h3>📝 إضافة واجب منزلي</h3>
+    
+    <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">اختر صورة المهارة (اختياري):</label>
+    <select id="hwImageSelect">
+      <option value="">-- بدون صورة مهارة --</option>
+    </select>
+
+    <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">أو ارفع صورة من هاتفك:</label>
+    <input type="file" id="hwCustomImg" accept="image/*" onchange="previewCustomImage(event)" style="background:#333; padding:8px;">
+    <img id="hwImgPreview" class="hw-preview">
+
+    <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">ملاحظة الواجب (تعليمات):</label>
+    <textarea id="hwNote" rows="3" placeholder="اكتب هنا ما يجب على المتدرب فعله..."></textarea>
+
+    <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">نص توضيحي للملاحة (اختياري):</label>
+    <textarea id="hwExtraNote" rows="2" placeholder="مثال: ركز على وضعية اليدين أثناء الاستلام..."></textarea>
+
+    <button class="btn btn-success" onclick="saveHomework()">💾 حفظ الواجب</button>
+    <button class="btn btn-secondary" onclick="closeHwModal()">إلغاء</button>
+  </div>
+</div>
+
+<!-- نافذة توقيع اعتماد الواجب -->
+<div id="signModal" class="modal">
+  <div class="modal-content">
+    <h3>✅ اعتماد الواجب</h3>
+    <p style="color:#ccc; font-size:13px; margin-bottom:10px;">أضف عبارة توقيع تظهر للمتدرب</p>
+    <input id="signText" placeholder="مثال: تم اجتياز الواجب بنجاح" value="تم اجتياز الواجب بنجاح ✅">
+    <button class="btn btn-success" onclick="saveSignature()">💾 حفظ التوقيع</button>
+    <button class="btn btn-secondary" onclick="closeSignModal()">إلغاء</button>
   </div>
 </div>
 
@@ -135,14 +178,16 @@ const COACH_PASS = "mjr65656";
 let currentUser = null;
 let localTrainees = [];
 let localEvals = [];
+let localHomeworks = []; 
 let appSettings = { headerBg: "", logo: "" };
+let currentHwTraineeId = null; 
+let currentSignHwId = null; // لتوقيع الواجب
 
-// دالة لتحديد لون المؤشر والشريط بناءً على القيمة
 function getScoreColor(score) {
-  if (score <= 2) return '#dc3545'; // أحمر
-  if (score <= 5) return '#ffc107'; // أصفر
-  if (score <= 8) return '#28a745'; // أخضر
-  return '#007bff'; // أزرق
+  if (score <= 2) return '#dc3545'; 
+  if (score <= 5) return '#ffc107'; 
+  if (score <= 8) return '#28a745'; 
+  return '#007bff'; 
 }
 
 function setHeader(sub) { document.getElementById('headerSub').textContent = sub; }
@@ -173,6 +218,119 @@ function closeModal() {
   document.getElementById('skillModal').style.display = 'none';
 }
 
+// دوال الواجبات
+function openHwModal(traineeId) {
+  currentHwTraineeId = traineeId;
+  const select = document.getElementById('hwImageSelect');
+  select.innerHTML = '<option value="">-- بدون صورة مهارة --</option>' + SKILLS.map((s, i) => `<option value="${i+1}.jpg">${i+1}. ${s.name}</option>`).join('');
+  document.getElementById('hwNote').value = '';
+  document.getElementById('hwExtraNote').value = '';
+  document.getElementById('hwCustomImg').value = '';
+  document.getElementById('hwImgPreview').style.display = 'none';
+  document.getElementById('hwModal').style.display = 'flex';
+}
+function closeHwModal() {
+  document.getElementById('hwModal').style.display = 'none';
+  currentHwTraineeId = null;
+}
+
+function previewCustomImage(event) {
+  const file = event.target.files[0];
+  if (!file) { document.getElementById('hwImgPreview').style.display = 'none'; return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const preview = document.getElementById('hwImgPreview');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveHomework() {
+  const skillImg = document.getElementById('hwImageSelect').value;
+  const customFile = document.getElementById('hwCustomImg').files[0];
+  const note = document.getElementById('hwNote').value.trim();
+  const extraNote = document.getElementById('hwExtraNote').value.trim();
+  
+  if(!note) return alert('يرجى كتابة ملاحظة للواجب');
+  if(!skillImg && !customFile) return alert('يرجى اختيار صورة مهارة أو رفع صورة من هاتفك');
+
+  const btn = event.target;
+  btn.innerText = 'جاري الحفظ...';
+  btn.disabled = true;
+
+  try {
+    let finalImage = skillImg;
+    if (customFile) {
+      finalImage = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(customFile);
+      });
+    }
+
+    const { db, collection, addDoc } = window.firebaseDB;
+    await addDoc(collection(db, "homeworks"), {
+      traineeId: currentHwTraineeId,
+      image: finalImage,
+      isCustom: !!customFile,
+      note: note,
+      extraNote: extraNote,
+      signature: "", // لا يوجد توقيع بعد
+      timestamp: Date.now()
+    });
+    alert('✅ تم إضافة الواجب بنجاح');
+    closeHwModal();
+    renderCoach(); 
+  } catch(e) {
+    alert('❌ حدث خطأ أثناء الحفظ');
+    btn.innerText = '💾 حفظ الواجب';
+    btn.disabled = false;
+  }
+}
+
+// دوال التوقيع
+function openSignModal(hwId) {
+  currentSignHwId = hwId;
+  const hw = localHomeworks.find(h => h.id === hwId);
+  document.getElementById('signText').value = hw && hw.signature ? hw.signature : 'تم اجتياز الواجب بنجاح ✅';
+  document.getElementById('signModal').style.display = 'flex';
+}
+function closeSignModal() {
+  document.getElementById('signModal').style.display = 'none';
+  currentSignHwId = null;
+}
+async function saveSignature() {
+  const txt = document.getElementById('signText').value.trim();
+  if(!txt) return alert('يرجى كتابة نص التوقيع');
+  try {
+    const { db, doc, updateDoc } = window.firebaseDB;
+    await updateDoc(doc(db, "homeworks", currentSignHwId), { signature: txt });
+    alert('✅ تم حفظ التوقيع');
+    closeSignModal();
+    renderCoach();
+  } catch(e) {
+    alert('❌ حدث خطأ');
+  }
+}
+async function removeSignature(hwId) {
+  if(!confirm('إلغاء اعتماد هذا الواجب؟')) return;
+  try {
+    const { db, doc, updateDoc } = window.firebaseDB;
+    await updateDoc(doc(db, "homeworks", hwId), { signature: "" });
+    renderCoach();
+  } catch(e) { alert('❌ حدث خطأ'); }
+}
+async function deleteHomework(hwId) {
+  if(!confirm('حذف هذا الواجب نهائياً؟')) return;
+  try {
+    const { db, doc, deleteDoc } = window.firebaseDB;
+    await deleteDoc(doc(db, "homeworks", hwId));
+    renderCoach();
+  } catch(e) { alert('❌ حدث خطأ'); }
+}
+
 async function fetchSettings() {
   try {
     const { db, doc, getDoc } = window.firebaseDB;
@@ -201,6 +359,12 @@ async function fetchEvals() {
   const querySnapshot = await getDocs(collection(db, "evals"));
   localEvals = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 }
+async function fetchHomeworks() {
+  const { db, collection, getDocs } = window.firebaseDB;
+  const querySnapshot = await getDocs(collection(db, "homeworks"));
+  localHomeworks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+}
+
 async function saveTraineeToDB(trainee) {
   const { db, collection, addDoc } = window.firebaseDB;
   const docRef = await addDoc(collection(db, "trainees"), trainee);
@@ -222,10 +386,7 @@ async function updateTraineeInDB(id, data) {
 function renderLogin() {
   setHeader('تسجيل الدخول الموحد');
   applyHeaderBackground();
-  
-  // التعديل هنا: إزالة الإطار الأبيض وإضافة ظل خفيف للشعار
-  const logoHtml = appSettings.logo ? `<img src="${appSettings.logo}" style="width: 100px; height: 100px; object-fit: contain; margin-bottom: 10px; background: transparent; border: none; filter: drop-shadow(0px 4px 6px rgba(255,255,255,0.2));">` : `<span style="font-size: 60px;">⚽</span>`;
-
+  const logoHtml = appSettings.logo ? `<img src="${appSettings.logo}" style="width: 100px; height: 100px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0px 4px 6px rgba(255,255,255,0.2));">` : `<span style="font-size: 60px;">⚽</span>`;
   document.getElementById('app').innerHTML = `
     <div class="card" style="margin-top: 20px; background: #222;">
       <div style="text-align:center; margin-bottom: 25px;">
@@ -244,17 +405,11 @@ async function doLogin() {
   const id = document.getElementById('loginId').value.trim().toLowerCase(); 
   const pass = document.getElementById('loginPass').value.trim();
   if(!id || !pass) return alert('يرجى إدخال البيانات');
-
   if ((id === COACH_USER.toLowerCase() || id === COACH_EMAIL.toLowerCase()) && pass === COACH_PASS) {
     currentUser = { role: 'coach', name: 'الكابتن ماهر' };
     return renderCoach();
   }
-
-  const trainee = localTrainees.find(t => 
-    (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) 
-    && t.password === pass
-  );
-
+  const trainee = localTrainees.find(t => (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && t.password === pass);
   if(trainee) {
     currentUser = { role: 'trainee', ...trainee };
     renderTrainee();
@@ -269,6 +424,7 @@ async function renderCoach() {
   setHeader('لوحة تحكم المدرب ماهر');
   applyHeaderBackground();
   await fetchTrainees();
+  await fetchHomeworks(); 
 
   document.getElementById('app').innerHTML = `
     <div class="card" style="background: #330000; border-right: 5px solid #ff4d4d;">
@@ -297,34 +453,83 @@ async function renderCoach() {
     <div class="card" style="border-right: 5px solid #cc0000; background: #222;">
       <h3 style="margin-bottom:15px;color:#ff4d4d">👥 قائمة حراس المرمى (أونلاين)</h3>
       ${localTrainees.length === 0 ? '<p style="color:#888;text-align:center;">لا يوجد متدربون.</p>' : ''}
-      ${localTrainees.map(t => `
+      ${localTrainees.map(t => {
+        const hwCount = localHomeworks.filter(h => h.traineeId === t.id).length;
+        const passedCount = localHomeworks.filter(h => h.traineeId === t.id && h.signature && h.signature.trim() !== "").length;
+        return `
         <div class="trainee-item">
           ${renderAvatar(t, 45)}
-          <div style="flex:1">
-            <div style="font-weight:bold;font-size:16px; color:#fff;">${t.name ? t.name : t.username}</div>
-            <div style="font-size:11px; color:#aaa">${t.email}</div>
+          <div class="trainee-info">
+            <div class="trainee-name">${t.name ? t.name : t.username}</div>
+            <div class="trainee-email">${t.email}</div>
           </div>
-          <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; margin:0 5px; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
-          <button class="btn btn-danger" style="width:auto; padding:6px 10px; font-size:12px; margin:0;" onclick="removeTrainee('${t.id}')">حذف</button>
+          <div class="trainee-actions">
+            <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; margin:0; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
+            <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; margin:0; background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
+            <button class="btn btn-danger" style="width:auto; padding:6px 10px; font-size:12px; margin:0;" onclick="removeTrainee('${t.id}')">حذف</button>
+          </div>
         </div>
-      `).join('')}
+        <div style="margin: -5px 0 15px 0; padding: 0 5px;">
+          <button class="btn btn-outline" style="padding:8px; font-size:12px;" onclick="renderHwManage('${t.id}')">📋 إدارة واجبات ${t.name ? t.name : t.username}</button>
+        </div>
+      `}).join('')}
     </div>
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+  `;
+}
+
+// شاشة إدارة واجبات متدرب معين (للمدرب)
+async function renderHwManage(traineeId) {
+  const trainee = localTrainees.find(u => u.id === traineeId);
+  setHeader('واجبات: ' + (trainee.name ? trainee.name : trainee.username));
+  applyHeaderBackground();
+  await fetchHomeworks();
+
+  // ترتيب حسب الأقدم أولاً (ترقيم ثابت)
+  const hws = localHomeworks.filter(h => h.traineeId === traineeId).sort((a,b) => a.timestamp - b.timestamp);
+
+  document.getElementById('app').innerHTML = `
+    <button class="btn btn-outline" onclick="renderCoach()" style="margin-bottom:10px">← رجوع للوحة التحكم</button>
+
+    <div class="card" style="background: #332200; border-right: 5px solid #ffc107;">
+      <h4 style="margin-bottom:10px; color:#ffc107;">📝 واجبات ${trainee.name ? trainee.name : trainee.username}</h4>
+      <p style="font-size:13px; color:#ccc;">إجمالي: ${hws.length} | معتمد: ${hws.filter(h => h.signature).length}</p>
+      <button class="btn btn-success" style="margin-top:10px;" onclick="openHwModal('${traineeId}')">➕ إضافة واجب جديد</button>
+    </div>
+
+    <div class="card">
+      ${hws.length === 0 ? '<p style="color:#888;text-align:center;">لا توجد واجبات لهذا المتدرب بعد.</p>' : 
+        hws.map((hw, idx) => `
+          <div class="hw-item">
+            <div class="hw-header">
+              <span class="hw-badge">واجب #${idx+1}</span>
+              <span class="hw-status ${hw.signature ? 'passed' : 'pending'}">${hw.signature ? '✅ معتمد' : '⏳ بانتظار الاعتماد'}</span>
+            </div>
+            <p style="font-size:13px; color:#eee; margin-bottom:10px;">💡 ${hw.note}</p>
+            ${hw.extraNote ? `<p style="font-size:12px; color:#ffc107; margin-bottom:10px;">🧭 ${hw.extraNote}</p>` : ''}
+            ${hw.image ? `<img src="${hw.image}" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; margin-bottom:10px;">` : ''}
+            <p style="font-size:10px; color:#888; margin-bottom:10px;">📅 ${new Date(hw.timestamp).toLocaleDateString('ar-EG')}</p>
+            ${hw.signature ? `<div class="hw-sig">${hw.signature}</div>` : ''}
+            <div style="display:flex; gap:5px; margin-top:10px;">
+              ${hw.signature 
+                ? `<button class="btn btn-secondary" style="padding:8px; font-size:12px; margin:0;" onclick="removeSignature('${hw.id}')">↩️ إلغاء الاعتماد</button>`
+                : `<button class="btn btn-success" style="padding:8px; font-size:12px; margin:0;" onclick="openSignModal('${hw.id}')">✅ اعتماد الواجب</button>`
+              }
+              <button class="btn btn-danger" style="padding:8px; font-size:12px; margin:0; width:auto;" onclick="deleteHomework('${hw.id}')">🗑️ حذف</button>
+            </div>
+          </div>
+        `).join('')
+      }
+    </div>
   `;
 }
 
 async function saveAppSettings() {
   const bg = document.getElementById('setBg').value.trim();
   const logo = document.getElementById('setLogo').value.trim();
-  appSettings.headerBg = bg;
-  appSettings.logo = logo;
-  try {
-    await saveSettingsToDB();
-    alert('✅ تم حفظ إعدادات الواجهة بنجاح!');
-    renderCoach();
-  } catch (e) {
-    alert('❌ حدث خطأ أثناء الحفظ.');
-  }
+  appSettings.headerBg = bg; appSettings.logo = logo;
+  try { await saveSettingsToDB(); alert('✅ تم حفظ الإعدادات!'); renderCoach(); } 
+  catch (e) { alert('❌ خطأ.'); }
 }
 
 async function addTrainee(btn) {
@@ -332,23 +537,11 @@ async function addTrainee(btn) {
   const password = document.getElementById('newPass').value.trim();
   const email = document.getElementById('newEmail').value.trim();
   const age = document.getElementById('newAge').value.trim();
-
   if(!username || !password || !email || !age) return alert('يرجى تعبئة جميع الحقول');
-  if(localTrainees.find(t => t.username.toLowerCase() === username.toLowerCase() || t.email.toLowerCase() === email.toLowerCase())) {
-    return alert('❌ هذا الاسم أو البريد مسجل مسبقاً.');
-  }
-
-  btn.innerText = 'جاري الإضافة...';
-  btn.disabled = true;
-
-  try {
-    await saveTraineeToDB({ username, password, email, age, name: "", photo: "" });
-    await renderCoach();
-  } catch (error) {
-    alert('حدث خطأ في الاتصال.');
-    btn.innerText = 'إضافة للقائمة';
-    btn.disabled = false;
-  }
+  if(localTrainees.find(t => t.username.toLowerCase() === username.toLowerCase() || t.email.toLowerCase() === email.toLowerCase())) return alert('❌ مسجل مسبقاً.');
+  btn.innerText = 'جاري الإضافة...'; btn.disabled = true;
+  try { await saveTraineeToDB({ username, password, email, age, name: "", photo: "" }); await renderCoach(); } 
+  catch (error) { alert('حدث خطأ.'); btn.innerText = 'إضافة'; btn.disabled = false; }
 }
 
 async function removeTrainee(id) {
@@ -361,7 +554,6 @@ async function renderEvaluate(traineeId) {
   const trainee = localTrainees.find(u => u.id === traineeId);
   setHeader('تقييم: ' + (trainee.name ? trainee.name : trainee.username));
   applyHeaderBackground();
-
   await fetchEvals();
   const lastBySkill = {};
   localEvals.filter(e => e.traineeId === traineeId).forEach(e => { 
@@ -369,26 +561,23 @@ async function renderEvaluate(traineeId) {
   });
 
   document.getElementById('app').innerHTML = `
-    <button class="btn btn-outline" onclick="renderCoach()" style="margin-bottom:10px">← رجوع للقائمة</button>
-
+    <button class="btn btn-outline" onclick="renderCoach()" style="margin-bottom:10px">← رجوع</button>
     <div class="card" style="background: #332200; border-right: 5px solid #ffc107;">
       <h4 style="margin-bottom:10px; color:#ffc107;">🔑 بيانات المتدرب</h4>
-      <p style="font-size:13px; margin-bottom:5px; color:#fff;">المستخدم: <b>${trainee.username}</b> | العمر: <b>${trainee.age}</b></p>
+      <p style="font-size:13px; color:#fff;">المستخدم: <b>${trainee.username}</b> | العمر: <b>${trainee.age}</b></p>
     </div>
-
     <div class="card">
-      <h3 style="margin-bottom:15px;color:#ff4d4d">تقييم ${trainee.name ? trainee.name : trainee.username}</h3>
+      <h3 style="margin-bottom:5px;color:#ff4d4d">تقييم ${trainee.name ? trainee.name : trainee.username}</h3>
+      <h4 style="margin-bottom:15px; color:#ccc; font-size:14px;">تقييم المستوى الأول للحراس (مرحلة التأسيس)</h4>
       ${SKILLS.map((s, i) => {
         const prevScore = lastBySkill[i] ? lastBySkill[i].score : 5;
         const color = getScoreColor(prevScore);
         return `
           <div class="skill-row">
             <div class="skill-num">${i+1}</div>
-            <img src="${i+1}.jpg" class="skill-img" onclick="openModal(${i})" title="اضغط للتكبير والوصف">
-            <input type="range" min="0" max="10" value="${prevScore}" 
-              style="accent-color: ${color};"
-              oninput="let c = getScoreColor(this.value); document.getElementById('sc${i}').innerText=this.value; document.getElementById('sc${i}').style.background=c; this.style.accentColor=c;" 
-              id="sl${i}">
+            <img src="${i+1}.jpg" class="skill-img" onclick="openModal(${i})">
+            <input type="range" min="0" max="10" value="${prevScore}" style="accent-color: ${color};"
+              oninput="let c = getScoreColor(this.value); document.getElementById('sc${i}').innerText=this.value; document.getElementById('sc${i}').style.background=c; this.style.accentColor=c;" id="sl${i}">
             <div class="skill-score" id="sc${i}" style="background: ${color}">${prevScore}</div>
           </div>
         `}).join('')}
@@ -398,20 +587,16 @@ async function renderEvaluate(traineeId) {
 }
 
 async function saveEval(traineeId, btn) {
-  btn.innerText = 'جاري الحفظ...';
-  btn.disabled = true;
+  btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
   const now = Date.now();
   try {
     for(let i=0; i<SKILLS.length; i++) {
       const score = parseInt(document.getElementById('sl'+i).value);
       await saveEvalToDB({ traineeId, skillId: i, score, timestamp: now });
     }
-    alert('✅ تم حفظ التقييم بنجاح.');
-    renderCoach();
+    alert('✅ تم حفظ التقييم.'); renderCoach();
   } catch (error) {
-    alert('❌ حدث خطأ أثناء الحفظ.');
-    btn.innerText = '💾 حفظ التقييم أونلاين';
-    btn.disabled = false;
+    alert('❌ خطأ.'); btn.innerText = '💾 حفظ'; btn.disabled = false;
   }
 }
 
@@ -419,8 +604,9 @@ async function renderTrainee() {
   const me = currentUser;
   setHeader('ملفي الشخصي');
   applyHeaderBackground();
-
   await fetchEvals();
+  await fetchHomeworks();
+
   const evals = localEvals.filter(e => e.traineeId === me.id);
   const lastBySkill = {};
   evals.forEach(e => { if (!lastBySkill[e.skillId] || e.timestamp > lastBySkill[e.skillId].timestamp) lastBySkill[e.skillId] = e; });
@@ -428,6 +614,9 @@ async function renderTrainee() {
   const scores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
   const evaluatedCount = scores.filter(s => s > 0).length;
   const avg = evaluatedCount ? (scores.reduce((a,b)=>a+b,0) / SKILLS.length).toFixed(1) : '0.0';
+
+  // ترتيب تصاعدي زمني لترقيم ثابت
+  const myHomeworks = localHomeworks.filter(h => h.traineeId === me.id).sort((a,b) => a.timestamp - b.timestamp);
 
   const ranked = scores.map((s, i) => ({ i, s })).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
   const strengths = ranked.slice(0, 3);
@@ -448,14 +637,33 @@ async function renderTrainee() {
     </div>
 
     <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
-      <div class="stat-box">
-        <div class="num">${avg}</div>
-        <div style="font-size:11px;color:#aaa">المتوسط العام</div>
-      </div>
-      <div class="stat-box">
-        <div class="num">${evaluatedCount}/20</div>
-        <div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div>
-      </div>
+      <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
+      <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;color:#ff4d4d">📏 مستوى المهارات الإجمالي (عرضي)</h3>
+      <div class="progress-container"><div class="progress-bar" style="width: ${(avg / 10) * 100}%;">${avg}/10</div></div>
+    </div>
+
+    <!-- الواجبات المنزلية - للقراءة فقط -->
+    <div class="card" style="border-right: 5px solid #ffc107;">
+      <h3 style="margin-bottom:15px;color:#ffc107">📝 الواجبات المنزلية</h3>
+      ${myHomeworks.length === 0 ? '<p style="color:#888;text-align:center;">لا توجد واجبات حالياً.</p>' : 
+        myHomeworks.map((hw, idx) => `
+          <div class="hw-item">
+            <div class="hw-header">
+              <span class="hw-badge">واجب #${idx+1}</span>
+              <span class="hw-status ${hw.signature ? 'passed' : 'pending'}">${hw.signature ? '✅ معتمد' : '⏳ قيد المراجعة'}</span>
+            </div>
+            <p style="font-size:13px; color:#eee; margin-bottom:8px;">💡 ${hw.note}</p>
+            ${hw.extraNote ? `<p style="font-size:12px; color:#ffc107; margin-bottom:8px;">🧭 ${hw.extraNote}</p>` : ''}
+            ${hw.image ? `<img src="${hw.image}" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; cursor:pointer;" onclick="${hw.isCustom ? '' : `openModal(${parseInt(hw.image)-1})`}">` : ''}
+            <p style="font-size:10px; color:#888; margin-top:5px;">📅 ${new Date(hw.timestamp).toLocaleDateString('ar-EG')}</p>
+            ${hw.signature ? `<div class="hw-sig">✍️ ${hw.signature}<br><span style="font-size:10px; color:#aaa; font-weight:normal;">— الكابتن ماهر</span></div>` : ''}
+          </div>
+        `).join('')
+      }
     </div>
 
     <div class="card">
@@ -494,16 +702,12 @@ async function renderTrainee() {
   `;
 
   setTimeout(() => {
-    // الرسم البياني الرادار (تم تغييره للأزرق)
     new Chart(document.getElementById('radarChart'), {
       type: 'radar',
-      data: {
-        labels: SKILLS.map((_, i) => 'م' + (i+1)),
-        datasets: [{ label: 'التقييم', data: scores, backgroundColor: 'rgba(0, 123, 255, 0.4)', borderColor: '#007bff', borderWidth: 2, pointBackgroundColor: '#007bff' }]
-      },
+      data: { labels: SKILLS.map((_, i) => 'م' + (i+1)),
+        datasets: [{ label: 'التقييم', data: scores, backgroundColor: 'rgba(0, 123, 255, 0.4)', borderColor: '#007bff', borderWidth: 2, pointBackgroundColor: '#007bff' }] },
       options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 10, grid: { color: '#444' }, angleLines: { color: '#444' }, pointLabels: { color: '#fff' } } } }
     });
-
     const sessions = {};
     evals.forEach(e => {
       const d = new Date(e.timestamp).toLocaleDateString('ar-EG');
@@ -512,14 +716,10 @@ async function renderTrainee() {
     });
     const labels = Object.keys(sessions);
     const data = labels.map(l => (sessions[l].reduce((a,b)=>a+b,0) / sessions[l].length).toFixed(1));
-
-    // رسم الخطوط (تم تغييره للأزرق)
     new Chart(document.getElementById('lineChart'), {
       type: 'line',
-      data: {
-        labels: labels.length ? labels : ['لا يوجد'],
-        datasets: [{ label: 'المتوسط', data: data.length ? data : [0], borderColor: '#007bff', backgroundColor: 'rgba(0, 123, 255, 0.2)', fill: true, tension: 0.3 }]
-      },
+      data: { labels: labels.length ? labels : ['لا يوجد'],
+        datasets: [{ label: 'المتوسط', data: data.length ? data : [0], borderColor: '#007bff', backgroundColor: 'rgba(0, 123, 255, 0.2)', fill: true, tension: 0.3 }] },
       options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 10, grid: { color: '#444' }, ticks: { color: '#fff' } }, x: { grid: { color: '#444' }, ticks: { color: '#fff' } } } }
     });
   }, 100);
@@ -534,7 +734,7 @@ async function uploadPhoto(event) {
     const me = currentUser;
     me.photo = base64Image; 
     await updateTraineeInDB(me.id, { photo: base64Image });
-    alert('✅ تم حفظ الصورة بنجاح!');
+    alert('✅ تم حفظ الصورة!');
     renderTrainee();
   };
   reader.readAsDataURL(file);
@@ -563,11 +763,9 @@ async function saveProfile() {
   try {
     await updateTraineeInDB(me.id, { name: newName });
     me.name = newName;
-    alert('✅ تم تحديث بياناتك بنجاح.');
+    alert('✅ تم تحديث بياناتك.');
     renderTrainee();
-  } catch (e) {
-    alert('❌ حدث خطأ في حفظ البيانات.');
-  }
+  } catch (e) { alert('❌ خطأ.'); }
 }
 
 window.onload = async function() {
@@ -576,10 +774,11 @@ window.onload = async function() {
       await fetchSettings();
       await fetchTrainees();
       await fetchEvals();
+      await fetchHomeworks();
       renderLogin();
     }
   }, 1000);
 };
 </script>
 </body>
-</html>1
+</html>
