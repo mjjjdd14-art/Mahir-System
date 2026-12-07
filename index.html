@@ -63,8 +63,16 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .trainee-email { font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trainee-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
-.avatar { width: 50px; height: 50px; border-radius: 50%; background: #cc0000; color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; flex-shrink: 0; overflow: hidden; cursor: pointer; position: relative; }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* تنسيق الصورة الشخصية الجديدة */
+.profile-avatar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; }
+.profile-avatar { width: 110px; height: 110px; border-radius: 20px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; border: 2px dashed #cbd5e1; overflow: visible; transition: 0.3s; }
+.profile-avatar:hover { border-color: #94a3b8; }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+.profile-avatar .default-icon { width: 60px; height: 60px; fill: #64748b; }
+.profile-avatar .plus-badge { position: absolute; bottom: -8px; right: -8px; width: 32px; height: 32px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); font-size: 20px; color: #64748b; font-weight: bold; border: 2px solid #cbd5e1; }
+.add-name-text { margin-top: 15px; color: #aaa; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+.add-name-text:hover { color: #fff; }
+
 .stat-box { background: #222; padding: 15px; border-radius: 10px; text-align: center; flex: 1; margin: 0 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); color: #eee; border-bottom: 3px solid #ffffff; }
 .stat-box .num { font-size: 24px; font-weight: bold; color: #ffffff; }
 
@@ -88,7 +96,8 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .hw-status.passed { background: #1a4d1a; color: #4dff4d; }
 .hw-sig { margin-top: 10px; padding: 10px; background: rgba(40, 167, 69, 0.15); border: 1px dashed #28a745; border-radius: 8px; color: #4dff4d; font-size: 13px; text-align: center; font-weight: bold; }
 
-.level-title { background: linear-gradient(90deg, #cc0000, #ff4d4d); color: white; padding: 15px; text-align: center; border-radius: 10px; margin-bottom: 15px; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(204, 0, 0, 0.4); border: 2px solid #fff; }
+/* عنوان المستوى الأول (خلفية سوداء وحدود بيضاء) */
+.level-title { background: #000000; color: white; padding: 15px; text-align: center; border-radius: 10px; margin-bottom: 15px; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8); border: 2px solid #ffffff; }
 
 .color-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; background: #222; padding: 10px; border-radius: 8px; border: 1px solid #444; }
 .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: bold; color: #eee; }
@@ -98,7 +107,7 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .skill-list-item .name { font-size: 13px; color: #eee; flex: 1; margin-left: 10px; }
 .skill-list-item .score-badge { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; flex-shrink: 0; }
 
-/* التصميم الاحترافي المطابق للصورة */
+/* التصميم الاحترافي للوحات البيانات */
 .pro-dashboard { background: #0f172a; border-radius: 15px; padding: 15px; border: 1px solid #1e293b; margin-bottom: 15px; position: relative; overflow: hidden; }
 .pro-dashboard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 70%); pointer-events: none; }
 .pro-dashboard h3 { color: #38bdf8 !important; text-align: center; margin-bottom: 15px; font-size: 16px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
@@ -106,7 +115,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .radar-box { flex: 1.2; position: relative; height: 220px; }
 .bars-box { flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
 
-/* تصميم الأشرطة الاحترافية */
 .pro-bar-row { display: flex; flex-direction: column; gap: 3px; direction: rtl; }
 .pro-bar-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .pro-bar-label { font-size: 10px; color: #e2e8f0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
@@ -114,7 +122,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .pro-bar-track { height: 8px; background: #1e293b; border-radius: 4px; position: relative; overflow: hidden; border: 1px solid #334155; width: 100%; }
 .pro-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease-in-out; position: relative; }
 
-/* شبكة المهارات التوضيحية */
 .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .skills-grid-item { background:#333; border:1px solid #444; border-radius:8px; padding:10px; text-align:center; cursor:pointer; transition: 0.2s; }
 .skills-grid-item:hover { transform: scale(1.02); border-color: #fff; }
@@ -157,6 +164,17 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
     <input id="signText" placeholder="مثال: تم اجتياز الواجب بنجاح" value="تم اجتياز الواجب بنجاح ✅">
     <button class="btn btn-success" onclick="saveSignature()">💾 حفظ التوقيع</button>
     <button class="btn btn-secondary" onclick="closeSignModal()">إلغاء</button>
+  </div>
+</div>
+
+<!-- نافذة تعديل الاسم -->
+<div id="nameModal" class="modal">
+  <div class="modal-content">
+    <h3>✏️ تعديل الاسم</h3>
+    <p style="color:#ccc; font-size:13px; margin-bottom:10px;">أدخل اسمك الكامل باللغة العربية</p>
+    <input id="updateName" placeholder="الاسم الكامل">
+    <button class="btn btn-success" onclick="saveProfile()">💾 حفظ الاسم</button>
+    <button class="btn btn-secondary" onclick="closeNameModal()">إلغاء</button>
   </div>
 </div>
 
@@ -209,10 +227,10 @@ let currentHwTraineeId = null;
 let currentSignHwId = null; 
 
 function getScoreColor(score) {
-  if (score <= 2) return '#dc3545'; // أحمر - ضعيف
-  if (score <= 5) return '#ffc107'; // أصفر - جيد
-  if (score <= 8) return '#28a745'; // أخضر - جيد جداً
-  return '#00a8ff'; // أزرق - ممتاز
+  if (score <= 2) return '#dc3545';
+  if (score <= 5) return '#ffc107';
+  if (score <= 8) return '#28a745';
+  return '#00a8ff';
 }
 function getScoreLabel(score) {
   if (score <= 2) return 'ضعيف';
@@ -247,6 +265,27 @@ function openModal(index) {
 }
 function closeModal() { document.getElementById('skillModal').style.display = 'none'; }
 
+// دوال الاسم
+function openNameModal() {
+  document.getElementById('updateName').value = currentUser.name || '';
+  document.getElementById('nameModal').style.display = 'flex';
+}
+function closeNameModal() { document.getElementById('nameModal').style.display = 'none'; }
+
+async function saveProfile() {
+  const me = currentUser;
+  const newName = document.getElementById('updateName').value.trim();
+  if(!newName) return alert('يرجى إدخال الاسم');
+  try {
+    await updateTraineeInDB(me.id, { name: newName });
+    me.name = newName;
+    alert('✅ تم تحديث الاسم بنجاح.');
+    closeNameModal();
+    renderTrainee();
+  } catch (e) { alert('❌ حدث خطأ.'); }
+}
+
+// دوال الواجبات
 function openHwModal(traineeId) {
   currentHwTraineeId = traineeId;
   const select = document.getElementById('hwImageSelect');
@@ -616,7 +655,6 @@ async function renderTrainee() {
 
   const myHomeworks = localHomeworks.filter(h => h.traineeId === me.id).sort((a,b) => a.timestamp - b.timestamp);
 
-  // ترتيب المهارات
   const rankedDesc = scores.map((s, i) => ({ i, s })).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
   const top6 = rankedDesc.slice(0, 6);
   const bottom6 = [...rankedDesc].reverse().slice(0, 6); 
@@ -625,16 +663,24 @@ async function renderTrainee() {
     <div class="level-title">🏆 المستوى الأول - مرحلة التأسيس</div>
 
     <div class="card" style="text-align:center; border-top: 5px solid #28a745; background:#222;">
-      <div style="display:flex; justify-content:center; margin-bottom:10px;">
+      <div class="profile-avatar-container">
         <input type="file" id="traineePhoto" accept="image/*" style="display:none" onchange="uploadPhoto(event)">
-        <div class="avatar" style="width: 100px; height: 100px; font-size: 40px;" onclick="document.getElementById('traineePhoto').click()" title="اضغط لتغيير الصورة">
-          ${me.photo ? `<img src="${me.photo}">` : me.username[0]}
+        
+        <div class="profile-avatar" onclick="document.getElementById('traineePhoto').click()">
+          ${me.photo ? `<img src="${me.photo}">` : `
+            <svg class="default-icon" viewBox="0 0 24 24">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          `}
+          <div class="plus-badge">+</div>
         </div>
+
+        ${me.name ? `<h2 style="margin-top:10px;color:#ffffff">${me.name}</h2>` : `<div class="add-name-text" onclick="openNameModal()">✏️ أضف اسمك العربي</div>`}
       </div>
-      <h2 style="margin-top:10px;color:#ffffff">${me.name ? me.name : me.username}</h2>
+      
       <p style="font-size:12px;color:#aaa">العمر: ${me.age || 'غير محدد'} سنة</p>
       <hr style="margin: 15px 0; border:0; border-top:1px solid #444">
-      <button class="btn btn-outline" onclick="showUpdateProfile()">⚙️ تعديل الاسم بالعربي والصورة</button>
+      ${me.name ? `<button class="btn btn-outline" onclick="openNameModal()">⚙️ تعديل الاسم</button>` : ''}
     </div>
 
     <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
@@ -654,7 +700,6 @@ async function renderTrainee() {
       <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
     </div>
 
-    <!-- لوحة البيانات الرياضية: أبرز 6 مهارات -->
     <div class="pro-dashboard">
       <h3>💪 أبرز 6 مهارات متفوق بها</h3>
       <div class="dashboard-grid">
@@ -677,7 +722,6 @@ async function renderTrainee() {
       </div>
     </div>
 
-    <!-- لوحة البيانات الرياضية: أقل 6 مهارات -->
     <div class="pro-dashboard">
       <h3>⚠️ أقل 6 مهارات تحتاج تطوير</h3>
       <div class="dashboard-grid">
@@ -700,7 +744,6 @@ async function renderTrainee() {
       </div>
     </div>
 
-    <!-- الرسم البياني الشريطي الأفقي للمهارات الـ 20 -->
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">📊 تقييم المهارات (20 مهارة)</h3>
       <div style="height: 600px; width: 100%;">
@@ -708,13 +751,11 @@ async function renderTrainee() {
       </div>
     </div>
 
-    <!-- الرادار الكلاسيكي للـ 20 مهارة -->
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="radarChart" style="max-height:350px"></canvas>
     </div>
 
-    <!-- الواجبات المنزلية -->
     <div class="card" style="border-right: 5px solid #ffc107;">
       <h3 style="margin-bottom:15px;color:#ffc107">📝 الواجبات المنزلية</h3>
       ${myHomeworks.length === 0 ? '<p style="color:#888;text-align:center;">لا توجد واجبات حالياً.</p>' : 
@@ -734,7 +775,6 @@ async function renderTrainee() {
       }
     </div>
 
-    <!-- المهارات التوضيحية -->
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">📸 المهارات التوضيحية</h3>
       <p style="font-size:12px;color:#aaa;margin-bottom:10px;">اضغط على أي مهارة لعرض الصورة والشرح وتكبيرها</p>
@@ -756,7 +796,6 @@ async function renderTrainee() {
   `;
 
   setTimeout(() => {
-    // إعدادات مشتركة للرادار الرياضي (مع إظهار أسماء المهارات)
     const proRadarOptions = {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
@@ -765,18 +804,17 @@ async function renderTrainee() {
           min: 0, max: 10,
           grid: { color: '#1e293b', circular: true },
           angleLines: { color: '#1e293b' },
-          pointLabels: { color: '#e2e8f0', font: { size: 9, weight: 'bold' } }, // إظهار أسماء المهارات
+          pointLabels: { color: '#e2e8f0', font: { size: 9, weight: 'bold' } },
           ticks: { display: false, stepSize: 2 }
         }
       }
     };
 
-    // 1. رادار أبرز 6 مهارات
     if(top6.length) {
       new Chart(document.getElementById('top6Radar'), {
         type: 'radar',
         data: {
-          labels: top6.map(x => SKILLS[x.i].name), // وضع الأسماء
+          labels: top6.map(x => SKILLS[x.i].name),
           datasets: [{
             data: top6.map(x => x.s),
             backgroundColor: 'rgba(40, 167, 69, 0.15)',
@@ -791,12 +829,11 @@ async function renderTrainee() {
       });
     }
 
-    // 2. رادار أقل 6 مهارات
     if(bottom6.length) {
       new Chart(document.getElementById('bottom6Radar'), {
         type: 'radar',
         data: {
-          labels: bottom6.map(x => SKILLS[x.i].name), // وضع الأسماء
+          labels: bottom6.map(x => SKILLS[x.i].name),
           datasets: [{
             data: bottom6.map(x => x.s),
             backgroundColor: 'rgba(220, 53, 69, 0.15)',
@@ -811,7 +848,6 @@ async function renderTrainee() {
       });
     }
 
-    // 3. الرسم البياني الشريطي الأفقي للمهارات الـ 20
     new Chart(document.getElementById('horizontalBarChart'), {
       type: 'bar',
       data: {
@@ -835,7 +871,6 @@ async function renderTrainee() {
       }
     });
 
-    // 4. الرادار الكلاسيكي للـ 20 مهارة
     new Chart(document.getElementById('radarChart'), {
       type: 'radar',
       data: {
@@ -866,7 +901,6 @@ async function renderTrainee() {
       }
     });
 
-    // 5. رسم الخطوط لتطور الأداء
     const sessions = {};
     evals.forEach(e => {
       const d = new Date(e.timestamp).toLocaleDateString('ar-EG');
@@ -899,34 +933,6 @@ async function uploadPhoto(event) {
     renderTrainee();
   };
   reader.readAsDataURL(file);
-}
-
-function showUpdateProfile() {
-  const me = currentUser;
-  setHeader('تعديل الملف الشخصي');
-  document.getElementById('app').innerHTML = `
-    <div class="card">
-      <h3 style="text-align:center; color:#ffffff; margin-bottom:20px;">تعديل البيانات</h3>
-      <label style="color:#ccc;">الاسم بالعربي:</label>
-      <input id="updateName" value="${me.name || ''}" placeholder="أدخل اسمك الكامل بالعربي">
-      <label style="color:#ccc;">تغيير الصورة:</label>
-      <input type="file" id="traineePhoto" accept="image/*" onchange="uploadPhoto(event)" style="display:none">
-      <button class="btn btn-primary" onclick="document.getElementById('traineePhoto').click()">📷 اختيار صورة من الهاتف</button>
-      <button class="btn btn-success" onclick="saveProfile()">💾 حفظ التغييرات</button>
-      <button class="btn btn-secondary" onclick="renderTrainee()">← رجوع</button>
-    </div>
-  `;
-}
-
-async function saveProfile() {
-  const me = currentUser;
-  const newName = document.getElementById('updateName').value.trim();
-  try {
-    await updateTraineeInDB(me.id, { name: newName });
-    me.name = newName;
-    alert('✅ تم تحديث بياناتك.');
-    renderTrainee();
-  } catch (e) { alert('❌ خطأ.'); }
 }
 
 window.onload = async function() {
