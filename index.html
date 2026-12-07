@@ -98,21 +98,21 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .skill-list-item .name { font-size: 13px; color: #eee; flex: 1; margin-left: 10px; }
 .skill-list-item .score-badge { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; flex-shrink: 0; }
 
-/* التصميم الجديد الاحترافي للوحة البيانات (6 مهارات) */
+/* التصميم الاحترافي المطابق للصورة */
 .pro-dashboard { background: #0f172a; border-radius: 15px; padding: 15px; border: 1px solid #1e293b; margin-bottom: 15px; position: relative; overflow: hidden; }
 .pro-dashboard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 70%); pointer-events: none; }
 .pro-dashboard h3 { color: #38bdf8 !important; text-align: center; margin-bottom: 15px; font-size: 16px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
 .dashboard-grid { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-.radar-box { flex: 1; position: relative; height: 200px; }
-.bars-box { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.radar-box { flex: 1.2; position: relative; height: 220px; }
+.bars-box { flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
 
 /* تصميم الأشرطة الاحترافية */
-.pro-bar-row { display: flex; align-items: center; gap: 8px; direction: ltr; }
-.pro-bar-label { width: 60px; text-align: right; font-size: 10px; color: #e2e8f0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
-.pro-bar-track { flex: 1; height: 12px; background: #1e293b; border-radius: 6px; position: relative; overflow: hidden; border: 1px solid #334155; }
-.pro-bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease-in-out; position: relative; }
-.pro-bar-fill::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3)); }
-.pro-bar-value { width: 25px; font-size: 11px; color: #fff; font-weight: bold; text-align: center; background: #1e293b; border-radius: 4px; padding: 2px 0; direction: ltr; }
+.pro-bar-row { display: flex; flex-direction: column; gap: 3px; direction: rtl; }
+.pro-bar-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.pro-bar-label { font-size: 10px; color: #e2e8f0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
+.pro-bar-value { font-size: 11px; color: #fff; font-weight: bold; background: #1e293b; padding: 1px 5px; border-radius: 4px; direction: ltr; }
+.pro-bar-track { height: 8px; background: #1e293b; border-radius: 4px; position: relative; overflow: hidden; border: 1px solid #334155; width: 100%; }
+.pro-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease-in-out; position: relative; }
 
 /* شبكة المهارات التوضيحية */
 .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -654,7 +654,7 @@ async function renderTrainee() {
       <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
     </div>
 
-    <!-- لوحة البيانات الرياضية الجديدة لأبرز 6 مهارات -->
+    <!-- لوحة البيانات الرياضية: أبرز 6 مهارات -->
     <div class="pro-dashboard">
       <h3>💪 أبرز 6 مهارات متفوق بها</h3>
       <div class="dashboard-grid">
@@ -664,18 +664,20 @@ async function renderTrainee() {
         <div class="bars-box">
           ${top6.length ? top6.map(x => `
             <div class="pro-bar-row">
-              <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+              <div class="pro-bar-header">
+                <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+                <div class="pro-bar-value">${x.s}/10</div>
+              </div>
               <div class="pro-bar-track">
                 <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
               </div>
-              <div class="pro-bar-value">${x.s}</div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
       </div>
     </div>
 
-    <!-- لوحة البيانات الرياضية الجديدة لأقل 6 مهارات -->
+    <!-- لوحة البيانات الرياضية: أقل 6 مهارات -->
     <div class="pro-dashboard">
       <h3>⚠️ أقل 6 مهارات تحتاج تطوير</h3>
       <div class="dashboard-grid">
@@ -685,11 +687,13 @@ async function renderTrainee() {
         <div class="bars-box">
           ${bottom6.length ? bottom6.map(x => `
             <div class="pro-bar-row">
-              <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+              <div class="pro-bar-header">
+                <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+                <div class="pro-bar-value">${x.s}/10</div>
+              </div>
               <div class="pro-bar-track">
                 <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
               </div>
-              <div class="pro-bar-value">${x.s}</div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
@@ -704,7 +708,7 @@ async function renderTrainee() {
       </div>
     </div>
 
-    <!-- الرادار الكلاسيكي -->
+    <!-- الرادار الكلاسيكي للـ 20 مهارة -->
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="radarChart" style="max-height:350px"></canvas>
@@ -752,7 +756,7 @@ async function renderTrainee() {
   `;
 
   setTimeout(() => {
-    // إعدادات مشتركة للرادار الرياضي
+    // إعدادات مشتركة للرادار الرياضي (مع إظهار أسماء المهارات)
     const proRadarOptions = {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
@@ -761,8 +765,8 @@ async function renderTrainee() {
           min: 0, max: 10,
           grid: { color: '#1e293b', circular: true },
           angleLines: { color: '#1e293b' },
-          pointLabels: { display: false }, // إخفاء النصوص حول الرادار لأننا وضعناها في الأشرطة
-          ticks: { display: false }
+          pointLabels: { color: '#e2e8f0', font: { size: 9, weight: 'bold' } }, // إظهار أسماء المهارات
+          ticks: { display: false, stepSize: 2 }
         }
       }
     };
@@ -772,14 +776,15 @@ async function renderTrainee() {
       new Chart(document.getElementById('top6Radar'), {
         type: 'radar',
         data: {
-          labels: top6.map(x => ''),
+          labels: top6.map(x => SKILLS[x.i].name), // وضع الأسماء
           datasets: [{
             data: top6.map(x => x.s),
-            backgroundColor: 'rgba(40, 167, 69, 0.2)',
+            backgroundColor: 'rgba(40, 167, 69, 0.15)',
             borderColor: '#28a745',
             borderWidth: 2,
             pointBackgroundColor: '#28a745',
-            pointBorderColor: '#fff'
+            pointBorderColor: '#fff',
+            pointRadius: 3
           }]
         },
         options: proRadarOptions
@@ -791,14 +796,15 @@ async function renderTrainee() {
       new Chart(document.getElementById('bottom6Radar'), {
         type: 'radar',
         data: {
-          labels: bottom6.map(x => ''),
+          labels: bottom6.map(x => SKILLS[x.i].name), // وضع الأسماء
           datasets: [{
             data: bottom6.map(x => x.s),
-            backgroundColor: 'rgba(220, 53, 69, 0.2)',
+            backgroundColor: 'rgba(220, 53, 69, 0.15)',
             borderColor: '#dc3545',
             borderWidth: 2,
             pointBackgroundColor: '#dc3545',
-            pointBorderColor: '#fff'
+            pointBorderColor: '#fff',
+            pointRadius: 3
           }]
         },
         options: proRadarOptions
