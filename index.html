@@ -25,8 +25,26 @@ window.firebaseDB = { db, collection, getDocs, addDoc, query, where, deleteDoc, 
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
-body { background: #111111; padding: 20px; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-.app { width: 100%; max-width: 500px; background: #1a1a1a; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(255, 255, 255, 0.1); min-height: 80vh; border: 1px solid #333; }
+body { background: #111111; padding: 20px; color: #333; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+
+/* التوسيع للشاشات الكبيرة (الكمبيوتر والوضع العرضي) */
+.app { 
+  width: 100%; 
+  max-width: 500px; 
+  background: #1a1a1a; 
+  border-radius: 20px; 
+  overflow: hidden; 
+  box-shadow: 0 10px 40px rgba(255, 255, 255, 0.1); 
+  min-height: 80vh; 
+  border: 1px solid #333; 
+  transition: max-width 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .app { max-width: 800px; }
+  .skills-grid { grid-template-columns: repeat(4, 1fr); }
+  .dashboard-grid { flex-direction: row; }
+}
 
 header { background: #cc0000; color: white; padding: 40px 20px; text-align: center; position: relative; background-size: cover; background-position: center; transition: 0.3s; border-bottom: 3px solid #ffffff; }
 header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 1; }
@@ -57,11 +75,10 @@ input::placeholder, textarea::placeholder { color: #999; }
 .skill-score { color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px; transition: 0.3s; background: #cc0000; }
 input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-radius: 4px; transition: 0.2s; padding: 0; }
 
-/* تنسيق عنصر المتدرب */
+/* ================== التصميم الجديد للمتدربين ================== */
 .trainee-item { 
   display: flex; 
-  align-items: center; 
-  gap: 12px; 
+  flex-direction: column;
   padding: 15px; 
   background: #222; 
   border-radius: 10px; 
@@ -69,22 +86,28 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   border: 1px solid #333; 
   color: #eee; 
 }
-.trainee-info { flex: 1; min-width: 0; }
+
+/* تخطيط علوي للمعلومات والصورة */
+.trainee-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.trainee-info { flex: 1; min-width: 0; text-align: right; }
 .trainee-name { font-weight: bold; font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.trainee-email { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.trainee-actions { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.trainee-age { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
 
-/* تنسيق الصورة الشخصية الجديدة */
-.profile-avatar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; }
-.profile-avatar { width: 110px; height: 110px; border-radius: 20px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; border: 2px dashed #cbd5e1; overflow: visible; transition: 0.3s; }
-.profile-avatar:hover { border-color: #94a3b8; }
-.profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
-.profile-avatar .default-icon { width: 60px; height: 60px; fill: #64748b; }
-.profile-avatar .plus-badge { position: absolute; bottom: -8px; right: -8px; width: 32px; height: 32px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); font-size: 20px; color: #64748b; font-weight: bold; border: 2px solid #cbd5e1; }
-.add-name-text { margin-top: 15px; color: #aaa; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
-.add-name-text:hover { color: #fff; }
+/* شبكة الأزرار السفلية */
+.trainee-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
 
-/* تنسيق الأيقونة المربعة في قائمة المدرب */
+/* الأيقونة المربعة للمدرب */
 .coach-avatar-square {
   width: 65px;
   height: 65px;
@@ -126,34 +149,20 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   font-weight: bold;
   border: 1px solid #cbd5e1;
 }
+/* ============================================================= */
 
-/* تنسيق الصورة الرمزية الدائرية */
-.avatar { 
-  border-radius: 50%; 
-  background: #f8f9fa; 
-  color: #fff; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
-  font-weight: bold; 
-  font-size: 16px; 
-  overflow: hidden; 
-  flex-shrink: 0; 
-  border: 2px solid #ffffff; 
-  box-shadow: 0 2px 6px rgba(0,0,0,0.5); 
-}
-.avatar img { 
-  width: 100%; 
-  height: 100%; 
-  object-fit: cover; 
-  border-radius: 50%; 
-}
-.avatar svg { 
-  width: 60%; 
-  height: 60%; 
-  fill: #64748b; 
-  display: block; 
-}
+.profile-avatar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; }
+.profile-avatar { width: 110px; height: 110px; border-radius: 20px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; border: 2px dashed #cbd5e1; overflow: visible; transition: 0.3s; }
+.profile-avatar:hover { border-color: #94a3b8; }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+.profile-avatar .default-icon { width: 60px; height: 60px; fill: #64748b; }
+.profile-avatar .plus-badge { position: absolute; bottom: -8px; right: -8px; width: 32px; height: 32px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); font-size: 20px; color: #64748b; font-weight: bold; border: 2px solid #cbd5e1; }
+.add-name-text { margin-top: 15px; color: #aaa; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+.add-name-text:hover { color: #fff; }
+
+.avatar { border-radius: 50%; background: #f8f9fa; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; overflow: hidden; flex-shrink: 0; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.avatar svg { width: 60%; height: 60%; fill: #64748b; display: block; }
 
 .stat-box { background: #222; padding: 15px; border-radius: 10px; text-align: center; flex: 1; margin: 0 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); color: #eee; border-bottom: 3px solid #ffffff; }
 .stat-box .num { font-size: 24px; font-weight: bold; color: #ffffff; }
@@ -178,18 +187,12 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .hw-status.passed { background: #1a4d1a; color: #4dff4d; }
 .hw-sig { margin-top: 10px; padding: 10px; background: rgba(40, 167, 69, 0.15); border: 1px dashed #28a745; border-radius: 8px; color: #4dff4d; font-size: 13px; text-align: center; font-weight: bold; }
 
-/* عنوان المستوى الأول (خلفية سوداء وحدود بيضاء) */
 .level-title { background: #000000; color: white; padding: 15px; text-align: center; border-radius: 10px; margin-bottom: 15px; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8); border: 2px solid #ffffff; }
 
 .color-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; background: #222; padding: 10px; border-radius: 8px; border: 1px solid #444; }
 .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: bold; color: #eee; }
 .legend-color { width: 15px; height: 15px; border-radius: 4px; }
 
-.skill-list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #222; border-radius: 8px; margin-bottom: 8px; border: 1px solid #333; }
-.skill-list-item .name { font-size: 13px; color: #eee; flex: 1; margin-left: 10px; }
-.skill-list-item .score-badge { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; flex-shrink: 0; }
-
-/* التصميم الاحترافي للوحات البيانات */
 .pro-dashboard { background: #0f172a; border-radius: 15px; padding: 15px; border: 1px solid #1e293b; margin-bottom: 15px; position: relative; overflow: hidden; }
 .pro-dashboard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 70%); pointer-events: none; }
 .pro-dashboard h3 { color: #38bdf8 !important; text-align: center; margin-bottom: 15px; font-size: 16px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
@@ -249,7 +252,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- نافذة تعديل الاسم -->
 <div id="nameModal" class="modal">
   <div class="modal-content">
     <h3>✏️ تعديل الاسم</h3>
@@ -332,13 +334,13 @@ function applyHeaderBackground() {
   }
 }
 
-// الأيقونة الرمزية (SVG) المستخدمة في جميع الشاشات
 const SVG_ICON = `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
-// دالة عرض الصورة الدائرية (تستخدم في شاشة التقييم)
 function renderAvatar(trainee, size=50) {
   if (trainee.photo && trainee.photo.trim() !== '') {
-    return `<div class="avatar" style="width:${size}px;height:${size}px; background:#f8f9fa;"><img src="${trainee.photo}" onerror="this.style.display='none'; this.parentElement.innerHTML='${SVG_ICON.replace(/'/g, "\\'")}';"></div>`;
+    return `<div class="avatar" style="width:${size}px;height:${size}px; background:#f8f9fa;">
+      <img src="${trainee.photo}" onerror="this.style.display='none'; this.parentElement.innerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">
+    </div>`;
   }
   return `<div class="avatar" style="width:${size}px;height:${size}px; background:#f8f9fa;">${SVG_ICON}</div>`;
 }
@@ -351,7 +353,6 @@ function openModal(index) {
 }
 function closeModal() { document.getElementById('skillModal').style.display = 'none'; }
 
-// دوال الاسم
 function openNameModal() {
   document.getElementById('updateName').value = currentUser.name || '';
   document.getElementById('nameModal').style.display = 'flex';
@@ -371,7 +372,6 @@ async function saveProfile() {
   } catch (e) { alert('❌ حدث خطأ.'); }
 }
 
-// دوال الواجبات
 function openHwModal(traineeId) {
   currentHwTraineeId = traineeId;
   const select = document.getElementById('hwImageSelect');
@@ -583,31 +583,34 @@ async function renderCoach() {
       ${localTrainees.map(t => {
         const hwCount = localHomeworks.filter(h => h.traineeId === t.id).length;
         const passedCount = localHomeworks.filter(h => h.traineeId === t.id && h.signature && h.signature.trim() !== "").length;
+        
+        // بناء الصورة بشكل آمن يمنع تداخل الأكواد
+        const imgHtml = (t.photo && t.photo.trim() !== '') 
+          ? `<img src="${t.photo}" alt="صورة" onerror="this.outerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">` 
+          : SVG_ICON;
+
         return `
         <div class="trainee-item">
+          <div class="trainee-top-row">
+            <div class="coach-avatar-square">
+              ${imgHtml}
+              <div class="plus-badge">+</div>
+            </div>
+            <div class="trainee-info">
+              <div class="trainee-name">${t.name ? t.name : t.username}</div>
+              <div class="trainee-age">🎂 العمر: ${t.age ? t.age + ' سنة' : 'غير محدد'}</div>
+            </div>
+          </div>
           
-          <!-- الأيقونة المربعة (صورة أو رمزية) -->
-          <div class="coach-avatar-square">
-            ${t.photo && t.photo.trim() !== '' 
-              ? `<img src="${t.photo}" onerror="this.style.display='none'; this.parentElement.innerHTML='${SVG_ICON.replace(/'/g, "\\'")}<div class=\\'plus-badge\\'>+</div>'; this.parentElement.style.background='#fff';">`
-              : `${SVG_ICON}<div class="plus-badge">+</div>`
-            }
-          </div>
-
-          <!-- معلومات المتدرب (الاسم بالعربي + العمر) -->
-          <div class="trainee-info">
-            <div class="trainee-name">${t.name ? t.name : t.username}</div>
-            <div class="trainee-email">🎂 العمر: ${t.age ? t.age + ' سنة' : 'غير محدد'}</div>
-          </div>
-
-          <div class="trainee-actions">
-            <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; margin:0; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
-            <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; margin:0; background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
-            <button class="btn btn-danger" style="width:auto; padding:6px 10px; font-size:12px; margin:0;" onclick="removeTrainee('${t.id}')">حذف</button>
+          <div class="trainee-actions-grid">
+            <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
+            <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
+            <button class="btn btn-danger" style="margin:0; padding:8px; font-size:12px;" onclick="removeTrainee('${t.id}')">حذف</button>
           </div>
         </div>
-        <div style="margin: -5px 0 15px 0; padding: 0 5px;">
-          <button class="btn btn-outline" style="padding:8px; font-size:12px;" onclick="renderHwManage('${t.id}')">📋 إدارة واجبات ${t.name ? t.name : t.username}</button>
+        
+        <div style="margin: -5px 0 15px 0;">
+          <button class="btn btn-outline" style="padding:8px; font-size:12px; margin:0;" onclick="renderHwManage('${t.id}')">📋 إدارة واجبات ${t.name ? t.name : t.username}</button>
         </div>
       `}).join('')}
     </div>
@@ -729,14 +732,12 @@ async function renderEvaluate(traineeId) {
       <button class="btn btn-success" id="saveEvalBtn" style="margin-top:20px" onclick="saveEval('${traineeId}', this)">💾 حفظ التقييم أونلاين</button>
     </div>
 
-    <!-- المخطط الرادار للمدرب (نفس تصميم شاشة المتدرب) -->
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="coachRadarChart" style="max-height:350px"></canvas>
     </div>
   `;
 
-  // رسم المخطط بعد إدراج العناصر
   setTimeout(() => {
     const coachScores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
 
