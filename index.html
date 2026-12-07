@@ -57,11 +57,22 @@ input::placeholder, textarea::placeholder { color: #999; }
 .skill-score { color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px; transition: 0.3s; background: #cc0000; }
 input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-radius: 4px; transition: 0.2s; padding: 0; }
 
-.trainee-item { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 15px; background: #222; border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; color: #eee; }
+/* تنسيق عنصر المتدرب */
+.trainee-item { 
+  display: flex; 
+  align-items: center; 
+  gap: 12px; 
+  padding: 15px; 
+  background: #222; 
+  border-radius: 10px; 
+  margin-bottom: 10px; 
+  border: 1px solid #333; 
+  color: #eee; 
+}
 .trainee-info { flex: 1; min-width: 0; }
 .trainee-name { font-weight: bold; font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.trainee-email { font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.trainee-actions { display: flex; gap: 5px; flex-shrink: 0; }
+.trainee-email { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.trainee-actions { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 
 /* تنسيق الصورة الشخصية الجديدة */
 .profile-avatar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; }
@@ -72,6 +83,77 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .profile-avatar .plus-badge { position: absolute; bottom: -8px; right: -8px; width: 32px; height: 32px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); font-size: 20px; color: #64748b; font-weight: bold; border: 2px solid #cbd5e1; }
 .add-name-text { margin-top: 15px; color: #aaa; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
 .add-name-text:hover { color: #fff; }
+
+/* تنسيق الأيقونة المربعة في قائمة المدرب */
+.coach-avatar-square {
+  width: 65px;
+  height: 65px;
+  border-radius: 12px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #cbd5e1;
+  flex-shrink: 0;
+  position: relative;
+  overflow: visible;
+}
+.coach-avatar-square img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.coach-avatar-square svg {
+  width: 35px;
+  height: 35px;
+  fill: #64748b;
+}
+.coach-avatar-square .plus-badge {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  font-size: 14px;
+  color: #64748b;
+  font-weight: bold;
+  border: 1px solid #cbd5e1;
+}
+
+/* تنسيق الصورة الرمزية الدائرية */
+.avatar { 
+  border-radius: 50%; 
+  background: #f8f9fa; 
+  color: #fff; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-weight: bold; 
+  font-size: 16px; 
+  overflow: hidden; 
+  flex-shrink: 0; 
+  border: 2px solid #ffffff; 
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5); 
+}
+.avatar img { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+  border-radius: 50%; 
+}
+.avatar svg { 
+  width: 60%; 
+  height: 60%; 
+  fill: #64748b; 
+  display: block; 
+}
 
 .stat-box { background: #222; padding: 15px; border-radius: 10px; text-align: center; flex: 1; margin: 0 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); color: #eee; border-bottom: 3px solid #ffffff; }
 .stat-box .num { font-size: 24px; font-weight: bold; color: #ffffff; }
@@ -250,11 +332,15 @@ function applyHeaderBackground() {
   }
 }
 
+// الأيقونة الرمزية (SVG) المستخدمة في جميع الشاشات
+const SVG_ICON = `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+
+// دالة عرض الصورة الدائرية (تستخدم في شاشة التقييم)
 function renderAvatar(trainee, size=50) {
   if (trainee.photo && trainee.photo.trim() !== '') {
-    return `<div class="avatar" style="width:${size}px;height:${size}px"><img src="${trainee.photo}" onerror="this.style.display='none'; this.parentElement.innerText='${trainee.username[0]}';"></div>`;
+    return `<div class="avatar" style="width:${size}px;height:${size}px; background:#f8f9fa;"><img src="${trainee.photo}" onerror="this.style.display='none'; this.parentElement.innerHTML='${SVG_ICON.replace(/'/g, "\\'")}';"></div>`;
   }
-  return `<div class="avatar" style="width:${size}px;height:${size}px">${trainee.username[0]}</div>`;
+  return `<div class="avatar" style="width:${size}px;height:${size}px; background:#f8f9fa;">${SVG_ICON}</div>`;
 }
 
 function openModal(index) {
@@ -460,6 +546,7 @@ async function doLogin() {
 }
 function logout() { currentUser = null; renderLogin(); }
 
+// ===================== لوحة المدرب =====================
 async function renderCoach() {
   setHeader('لوحة تحكم المدرب ماهر');
   applyHeaderBackground();
@@ -498,11 +585,21 @@ async function renderCoach() {
         const passedCount = localHomeworks.filter(h => h.traineeId === t.id && h.signature && h.signature.trim() !== "").length;
         return `
         <div class="trainee-item">
-          ${renderAvatar(t, 45)}
+          
+          <!-- الأيقونة المربعة (صورة أو رمزية) -->
+          <div class="coach-avatar-square">
+            ${t.photo && t.photo.trim() !== '' 
+              ? `<img src="${t.photo}" onerror="this.style.display='none'; this.parentElement.innerHTML='${SVG_ICON.replace(/'/g, "\\'")}<div class=\\'plus-badge\\'>+</div>'; this.parentElement.style.background='#fff';">`
+              : `${SVG_ICON}<div class="plus-badge">+</div>`
+            }
+          </div>
+
+          <!-- معلومات المتدرب (الاسم بالعربي + العمر) -->
           <div class="trainee-info">
             <div class="trainee-name">${t.name ? t.name : t.username}</div>
-            <div class="trainee-email">${t.email}</div>
+            <div class="trainee-email">🎂 العمر: ${t.age ? t.age + ' سنة' : 'غير محدد'}</div>
           </div>
+
           <div class="trainee-actions">
             <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; margin:0; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
             <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; margin:0; background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
@@ -588,6 +685,7 @@ async function removeTrainee(id) {
   await renderCoach();
 }
 
+// ===================== شاشة تقييم المدرب =====================
 async function renderEvaluate(traineeId) {
   const trainee = localTrainees.find(u => u.id === traineeId);
   setHeader('تقييم: ' + (trainee.name ? trainee.name : trainee.username));
@@ -600,10 +698,19 @@ async function renderEvaluate(traineeId) {
 
   document.getElementById('app').innerHTML = `
     <button class="btn btn-outline" onclick="renderCoach()" style="margin-bottom:10px">← رجوع</button>
+    
     <div class="card" style="background: #332200; border-right: 5px solid #ffc107;">
       <h4 style="margin-bottom:10px; color:#ffc107;">🔑 بيانات المتدرب</h4>
-      <p style="font-size:13px; color:#fff;">المستخدم: <b>${trainee.username}</b> | العمر: <b>${trainee.age}</b></p>
+      <div style="display:flex; align-items:center; gap:12px;">
+        ${renderAvatar(trainee, 70)}
+        <div style="flex:1; min-width:0;">
+          <p style="font-size:14px; color:#fff; margin:0 0 4px 0; font-weight:bold;">${trainee.name ? trainee.name : trainee.username}</p>
+          <p style="font-size:12px; color:#ccc; margin:0;">المستخدم: <b>${trainee.username}</b></p>
+          <p style="font-size:12px; color:#ccc; margin:0;">العمر: <b>${trainee.age ? trainee.age + ' سنة' : 'غير محدد'}</b></p>
+        </div>
+      </div>
     </div>
+
     <div class="card">
       <h3 style="margin-bottom:5px;color:#ffffff">تقييم ${trainee.name ? trainee.name : trainee.username}</h3>
       <h4 style="margin-bottom:15px; color:#ccc; font-size:14px;">تقييم المستوى الأول للحراس (مرحلة التأسيس)</h4>
@@ -621,7 +728,48 @@ async function renderEvaluate(traineeId) {
         `}).join('')}
       <button class="btn btn-success" id="saveEvalBtn" style="margin-top:20px" onclick="saveEval('${traineeId}', this)">💾 حفظ التقييم أونلاين</button>
     </div>
+
+    <!-- المخطط الرادار للمدرب (نفس تصميم شاشة المتدرب) -->
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
+      <canvas id="coachRadarChart" style="max-height:350px"></canvas>
+    </div>
   `;
+
+  // رسم المخطط بعد إدراج العناصر
+  setTimeout(() => {
+    const coachScores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
+
+    new Chart(document.getElementById('coachRadarChart'), {
+      type: 'radar',
+      data: {
+        labels: SKILLS.map((_, i) => 'م' + (i+1)),
+        datasets: [{
+          label: 'التقييم',
+          data: coachScores,
+          backgroundColor: 'rgba(0, 168, 255, 0.2)',
+          borderColor: '#00a8ff',
+          borderWidth: 2,
+          pointBackgroundColor: coachScores.map(s => getScoreColor(s)),
+          pointBorderColor: '#fff',
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            min: 0, max: 10,
+            grid: { color: '#444' },
+            angleLines: { color: '#444' },
+            pointLabels: { color: '#fff', font: { size: 10 } },
+            ticks: { display: false }
+          }
+        }
+      }
+    });
+  }, 100);
 }
 
 async function saveEval(traineeId, btn) {
@@ -638,6 +786,7 @@ async function saveEval(traineeId, btn) {
   }
 }
 
+// ===================== شاشة المتدرب =====================
 async function renderTrainee() {
   const me = currentUser;
   setHeader('ملفي الشخصي');
@@ -678,7 +827,7 @@ async function renderTrainee() {
         ${me.name ? `<h2 style="margin-top:10px;color:#ffffff">${me.name}</h2>` : `<div class="add-name-text" onclick="openNameModal()">✏️ أضف اسمك العربي</div>`}
       </div>
       
-      <p style="font-size:12px;color:#aaa">العمر: ${me.age || 'غير محدد'} سنة</p>
+      <p style="font-size:12px;color:#aaa">العمر: ${me.age ? me.age + ' سنة' : 'غير محدد'}</p>
       <hr style="margin: 15px 0; border:0; border-top:1px solid #444">
       ${me.name ? `<button class="btn btn-outline" onclick="openNameModal()">⚙️ تعديل الاسم</button>` : ''}
     </div>
