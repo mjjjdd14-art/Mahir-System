@@ -90,15 +90,27 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 
 .level-title { background: linear-gradient(90deg, #cc0000, #ff4d4d); color: white; padding: 15px; text-align: center; border-radius: 10px; margin-bottom: 15px; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(204, 0, 0, 0.4); border: 2px solid #fff; }
 
-/* مفتاح الألوان الجديد */
 .color-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; background: #222; padding: 10px; border-radius: 8px; border: 1px solid #444; }
 .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: bold; color: #eee; }
 .legend-color { width: 15px; height: 15px; border-radius: 4px; }
 
-/* تنسيق المهارات كقائمة للمتدرب */
 .skill-list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #222; border-radius: 8px; margin-bottom: 8px; border: 1px solid #333; }
 .skill-list-item .name { font-size: 13px; color: #eee; flex: 1; margin-left: 10px; }
 .skill-list-item .score-badge { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; flex-shrink: 0; }
+
+/* تنسيق قسم أبرز المهارات وأقل المهارات */
+.top-bottom-skill { display: flex; align-items: center; gap: 10px; padding: 10px; background: #222; border-radius: 8px; margin-bottom: 8px; border: 1px solid #333; }
+.top-bottom-skill img { width: 45px; height: 45px; border-radius: 6px; object-fit: cover; border: 2px solid #555; }
+.top-bottom-skill .info { flex: 1; text-align: right; }
+.top-bottom-skill .title { font-size: 12px; color: #fff; font-weight: bold; }
+.top-bottom-skill .score { font-size: 14px; font-weight: bold; }
+
+/* تنسيق شبكة المهارات التوضيحية */
+.skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.skills-grid-item { background:#333; border:1px solid #444; border-radius:8px; padding:10px; text-align:center; cursor:pointer; transition: 0.2s; }
+.skills-grid-item:hover { transform: scale(1.02); border-color: #fff; }
+.skills-grid-item img { width:100%; height:80px; object-fit:cover; border-radius:6px; margin-bottom:5px; }
+.skills-grid-item .name { font-size:11px; font-weight:bold; color:#ffffff; }
 </style>
 </head>
 <body>
@@ -595,8 +607,10 @@ async function renderTrainee() {
 
   const myHomeworks = localHomeworks.filter(h => h.traineeId === me.id).sort((a,b) => a.timestamp - b.timestamp);
 
-  // ترتيب المهارات لعرضها في القائمة (الأفضل أولاً)
-  const sortedSkills = scores.map((s, i) => ({ i, s })).sort((a,b) => b.s - a.s);
+  // ترتيب المهارات: الأعلى أولاً لجلب أبرز 6، والأقل أولاً لجلب أقل 6
+  const rankedDesc = scores.map((s, i) => ({ i, s })).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
+  const top6 = rankedDesc.slice(0, 6);
+  const bottom6 = [...rankedDesc].reverse().slice(0, 6); // الأقل أولاً
 
   document.getElementById('app').innerHTML = `
     <!-- عنوان المستوى الأول الواضح -->
@@ -647,15 +661,32 @@ async function renderTrainee() {
       <canvas id="radarChart" style="max-height:350px"></canvas>
     </div>
 
-    <!-- قائمة المهارات المفصلة -->
+    <!-- أبرز 6 مهارات -->
     <div class="card">
-      <h3 style="margin-bottom:15px;color:#ffffff">📋 تفاصيل المهارات</h3>
-      ${sortedSkills.map(x => `
-        <div class="skill-list-item">
-          <span class="name">${x.i+1}. ${SKILLS[x.i].name}</span>
-          <span class="score-badge" style="background: ${getScoreColor(x.s)};">${x.s}/10 (${getScoreLabel(x.s)})</span>
+      <h3 style="color:#28a745;margin-bottom:10px">💪 أبرز 6 مهارات</h3>
+      ${top6.length ? top6.map(x => `
+        <div class="top-bottom-skill">
+          <img src="${x.i+1}.jpg" onclick="openModal(${x.i})">
+          <div class="info">
+            <div class="title">${SKILLS[x.i].name}</div>
+          </div>
+          <div class="score" style="color: ${getScoreColor(x.s)};">${x.s}/10</div>
         </div>
-      `).join('')}
+      `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات بعد.</p>'}
+    </div>
+
+    <!-- أقل 6 مهارات -->
+    <div class="card">
+      <h3 style="color:#dc3545;margin-bottom:10px">⚠️ أقل 6 مهارات (تحتاج تطوير)</h3>
+      ${bottom6.length ? bottom6.map(x => `
+        <div class="top-bottom-skill">
+          <img src="${x.i+1}.jpg" onclick="openModal(${x.i})">
+          <div class="info">
+            <div class="title">${SKILLS[x.i].name}</div>
+          </div>
+          <div class="score" style="color: ${getScoreColor(x.s)};">${x.s}/10</div>
+        </div>
+      `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات بعد.</p>'}
     </div>
 
     <!-- الواجبات المنزلية - للقراءة فقط -->
@@ -676,6 +707,20 @@ async function renderTrainee() {
           </div>
         `).join('')
       }
+    </div>
+
+    <!-- قسم المهارات التوضيحية (الذي طلبته) -->
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">📸 المهارات التوضيحية</h3>
+      <p style="font-size:12px;color:#aaa;margin-bottom:10px;">اضغط على أي مهارة لعرض الصورة والشرح وتكبيرها</p>
+      <div class="skills-grid">
+        ${SKILLS.map((s, i) => `
+          <div class="skills-grid-item" onclick="openModal(${i})">
+            <img src="${i+1}.jpg">
+            <div class="name">${i+1}. ${s.name}</div>
+          </div>
+        `).join('')}
+      </div>
     </div>
 
     <div class="card">
