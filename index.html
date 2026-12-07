@@ -35,7 +35,6 @@ header h1 { font-size: 24px; }
 
 .content { padding: 20px; }
 
-/* البطاقات بالخط الأبيض */
 .card { background: #262626; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); color: #eee; border-right: 4px solid #ffffff; transition: 0.3s; }
 .card h3, .card h4 { color: #ffffff !important; }
 
@@ -76,13 +75,11 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .modal-content p { color: #ccc; font-size: 15px; line-height: 1.6; margin-bottom: 15px; }
 .close-btn { background: #cc0000; color: white; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; width: 100%; }
 
-/* شريط التقدم للمستوى الإجمالي (أزرق) */
 .progress-container { background: #333; border-radius: 10px; height: 20px; width: 100%; margin-top: 10px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
 .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0056b3, #00a8ff); transition: width 0.5s ease-in-out; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold; }
 
 .hw-preview { width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin-top: 10px; border: 1px solid #444; display: none; }
 
-/* تنسيق الواجبات */
 .hw-item { background: #222; border: 1px solid #444; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
 .hw-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .hw-badge { background: #cc0000; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
@@ -91,10 +88,17 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .hw-status.passed { background: #1a4d1a; color: #4dff4d; }
 .hw-sig { margin-top: 10px; padding: 10px; background: rgba(40, 167, 69, 0.15); border: 1px dashed #28a745; border-radius: 8px; color: #4dff4d; font-size: 13px; text-align: center; font-weight: bold; }
 
-/* التصميم الاحترافي للوحة البيانات (Dashboard) */
-.sports-dashboard { background: #0a1128; border-radius: 15px; padding: 15px; color: white; border: 1px solid #1c2a4a; box-shadow: 0 0 20px rgba(0, 168, 255, 0.1); margin-bottom: 15px; }
-.sports-dashboard h3 { text-align: center; color: #00a8ff !important; font-size: 18px; margin-bottom: 15px; text-shadow: 0 0 10px rgba(0,168,255,0.5); }
-.chart-container-dashboard { position: relative; height: 200px; width: 100%; margin-bottom: 15px; }
+.level-title { background: linear-gradient(90deg, #cc0000, #ff4d4d); color: white; padding: 15px; text-align: center; border-radius: 10px; margin-bottom: 15px; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(204, 0, 0, 0.4); border: 2px solid #fff; }
+
+/* مفتاح الألوان الجديد */
+.color-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; background: #222; padding: 10px; border-radius: 8px; border: 1px solid #444; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: bold; color: #eee; }
+.legend-color { width: 15px; height: 15px; border-radius: 4px; }
+
+/* تنسيق المهارات كقائمة للمتدرب */
+.skill-list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #222; border-radius: 8px; margin-bottom: 8px; border: 1px solid #333; }
+.skill-list-item .name { font-size: 13px; color: #eee; flex: 1; margin-left: 10px; }
+.skill-list-item .score-badge { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -111,22 +115,15 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 <div id="hwModal" class="modal">
   <div class="modal-content">
     <h3>📝 إضافة واجب منزلي</h3>
-    
     <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">اختر صورة المهارة (اختياري):</label>
-    <select id="hwImageSelect">
-      <option value="">-- بدون صورة مهارة --</option>
-    </select>
-
+    <select id="hwImageSelect"><option value="">-- بدون صورة مهارة --</option></select>
     <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">أو ارفع صورة من هاتفك:</label>
     <input type="file" id="hwCustomImg" accept="image/*" onchange="previewCustomImage(event)" style="background:#333; padding:8px;">
     <img id="hwImgPreview" class="hw-preview">
-
     <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">ملاحظة الواجب (تعليمات):</label>
     <textarea id="hwNote" rows="3" placeholder="اكتب هنا ما يجب على المتدرب فعله..."></textarea>
-
     <label style="text-align:right; display:block; color:#ccc; margin-bottom:5px;">نص توضيحي للملاحة (اختياري):</label>
     <textarea id="hwExtraNote" rows="2" placeholder="مثال: ركز على وضعية اليدين أثناء الاستلام..."></textarea>
-
     <button class="btn btn-success" onclick="saveHomework()">💾 حفظ الواجب</button>
     <button class="btn btn-secondary" onclick="closeHwModal()">إلغاء</button>
   </div>
@@ -178,15 +175,6 @@ const SKILLS = [
   { name: "تحريك الساق اليسرى", desc: "سهولة تحريك الساق اليسرى عند استقبال واستلام الكرة باليدين (صورة توضيحية)" }
 ];
 
-// تجميع المهارات الـ 20 إلى 5 فئات رئيسية للرسم البياني الاحترافي
-const SKILL_CATEGORIES = [
-  { name: "الاستلام والمسك", indices: [0, 2, 3, 5, 6, 7, 8, 9] }, // المهارات المتعلقة بالمسك
-  { name: "السقوط والتمركز", indices: [1, 4, 11] }, // السقوط والتمركز
-  { name: "التصدي والامتصاص", indices: [10, 12, 13] }, // امتصاص القوة والتسديد
-  { name: "اللعب بالقدمين", indices: [15, 16, 17, 18, 19] }, // استخدام القدمين
-  { name: "التمرير والباص", indices: [14] } // الباص باليدين
-];
-
 const COACH_USER = "Mahir14"; 
 const COACH_EMAIL = "Mahir14@hotmail.com";
 const COACH_PASS = "mjr65656";
@@ -200,10 +188,16 @@ let currentHwTraineeId = null;
 let currentSignHwId = null; 
 
 function getScoreColor(score) {
-  if (score <= 2) return '#dc3545'; 
-  if (score <= 5) return '#ffc107'; 
-  if (score <= 8) return '#28a745'; 
-  return '#007bff'; 
+  if (score <= 2) return '#dc3545'; // أحمر - ضعيف
+  if (score <= 5) return '#ffc107'; // أصفر - جيد
+  if (score <= 8) return '#28a745'; // أخضر - جيد جداً
+  return '#00a8ff'; // أزرق - ممتاز
+}
+function getScoreLabel(score) {
+  if (score <= 2) return 'ضعيف';
+  if (score <= 5) return 'جيد';
+  if (score <= 8) return 'جيد جداً';
+  return 'ممتاز';
 }
 
 function setHeader(sub) { document.getElementById('headerSub').textContent = sub; }
@@ -230,9 +224,7 @@ function openModal(index) {
   document.getElementById('modalImg').src = `${index+1}.jpg`;
   document.getElementById('skillModal').style.display = 'flex';
 }
-function closeModal() {
-  document.getElementById('skillModal').style.display = 'none';
-}
+function closeModal() { document.getElementById('skillModal').style.display = 'none'; }
 
 function openHwModal(traineeId) {
   currentHwTraineeId = traineeId;
@@ -244,10 +236,7 @@ function openHwModal(traineeId) {
   document.getElementById('hwImgPreview').style.display = 'none';
   document.getElementById('hwModal').style.display = 'flex';
 }
-function closeHwModal() {
-  document.getElementById('hwModal').style.display = 'none';
-  currentHwTraineeId = null;
-}
+function closeHwModal() { document.getElementById('hwModal').style.display = 'none'; currentHwTraineeId = null; }
 
 function previewCustomImage(event) {
   const file = event.target.files[0];
@@ -271,8 +260,7 @@ async function saveHomework() {
   if(!skillImg && !customFile) return alert('يرجى اختيار صورة مهارة أو رفع صورة من هاتفك');
 
   const btn = event.target;
-  btn.innerText = 'جاري الحفظ...';
-  btn.disabled = true;
+  btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
 
   try {
     let finalImage = skillImg;
@@ -284,24 +272,14 @@ async function saveHomework() {
         reader.readAsDataURL(customFile);
       });
     }
-
     const { db, collection, addDoc } = window.firebaseDB;
     await addDoc(collection(db, "homeworks"), {
-      traineeId: currentHwTraineeId,
-      image: finalImage,
-      isCustom: !!customFile,
-      note: note,
-      extraNote: extraNote,
-      signature: "",
-      timestamp: Date.now()
+      traineeId: currentHwTraineeId, image: finalImage, isCustom: !!customFile, note, extraNote, signature: "", timestamp: Date.now()
     });
     alert('✅ تم إضافة الواجب بنجاح');
-    closeHwModal();
-    renderCoach(); 
+    closeHwModal(); renderCoach(); 
   } catch(e) {
-    alert('❌ حدث خطأ أثناء الحفظ');
-    btn.innerText = '💾 حفظ الواجب';
-    btn.disabled = false;
+    alert('❌ حدث خطأ أثناء الحفظ'); btn.innerText = '💾 حفظ الواجب'; btn.disabled = false;
   }
 }
 
@@ -311,22 +289,16 @@ function openSignModal(hwId) {
   document.getElementById('signText').value = hw && hw.signature ? hw.signature : 'تم اجتياز الواجب بنجاح ✅';
   document.getElementById('signModal').style.display = 'flex';
 }
-function closeSignModal() {
-  document.getElementById('signModal').style.display = 'none';
-  currentSignHwId = null;
-}
+function closeSignModal() { document.getElementById('signModal').style.display = 'none'; currentSignHwId = null; }
+
 async function saveSignature() {
   const txt = document.getElementById('signText').value.trim();
   if(!txt) return alert('يرجى كتابة نص التوقيع');
   try {
     const { db, doc, updateDoc } = window.firebaseDB;
     await updateDoc(doc(db, "homeworks", currentSignHwId), { signature: txt });
-    alert('✅ تم حفظ التوقيع');
-    closeSignModal();
-    renderCoach();
-  } catch(e) {
-    alert('❌ حدث خطأ');
-  }
+    alert('✅ تم حفظ التوقيع'); closeSignModal(); renderCoach();
+  } catch(e) { alert('❌ حدث خطأ'); }
 }
 async function removeSignature(hwId) {
   if(!confirm('إلغاء اعتماد هذا الواجب؟')) return;
@@ -340,16 +312,14 @@ async function deleteHomework(hwId) {
   if(!confirm('حذف هذا الواجب نهائياً؟')) return;
   try {
     const { db, doc, deleteDoc } = window.firebaseDB;
-    await deleteDoc(doc(db, "homeworks", hwId));
-    renderCoach();
+    await deleteDoc(doc(db, "homeworks", hwId)); renderCoach();
   } catch(e) { alert('❌ حدث خطأ'); }
 }
 
 async function fetchSettings() {
   try {
     const { db, doc, getDoc } = window.firebaseDB;
-    const docRef = doc(db, "settings", "app");
-    const docSnap = await getDoc(docRef);
+    const docSnap = await getDoc(doc(db, "settings", "app"));
     if (docSnap.exists()) {
       const data = docSnap.data();
       if(data.headerBg) appSettings.headerBg = data.headerBg;
@@ -357,12 +327,10 @@ async function fetchSettings() {
     }
   } catch(e) { console.log("No settings found"); }
 }
-
 async function saveSettingsToDB() {
   const { db, doc, setDoc } = window.firebaseDB;
   await setDoc(doc(db, "settings", "app"), appSettings);
 }
-
 async function fetchTrainees() {
   const { db, collection, getDocs } = window.firebaseDB;
   const querySnapshot = await getDocs(collection(db, "trainees"));
@@ -378,7 +346,6 @@ async function fetchHomeworks() {
   const querySnapshot = await getDocs(collection(db, "homeworks"));
   localHomeworks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 }
-
 async function saveTraineeToDB(trainee) {
   const { db, collection, addDoc } = window.firebaseDB;
   const docRef = await addDoc(collection(db, "trainees"), trainee);
@@ -431,7 +398,6 @@ async function doLogin() {
     alert('❌ بيانات الدخول غير صحيحة.');
   }
 }
-
 function logout() { currentUser = null; renderLogin(); }
 
 async function renderCoach() {
@@ -627,22 +593,15 @@ async function renderTrainee() {
   const evaluatedCount = scores.filter(s => s > 0).length;
   const avg = evaluatedCount ? (scores.reduce((a,b)=>a+b,0) / SKILLS.length).toFixed(1) : '0.0';
 
-  // حساب معدل الفئات (لتجميع المهارات الـ 20 إلى 5 أقسام للرسم الاحترافي)
-  const categoryScores = SKILL_CATEGORIES.map(cat => {
-    let sum = 0, count = 0;
-    cat.indices.forEach(idx => {
-      if (lastBySkill[idx]) { sum += lastBySkill[idx].score; count++; }
-    });
-    return count > 0 ? (sum / count).toFixed(1) : 0;
-  });
-
   const myHomeworks = localHomeworks.filter(h => h.traineeId === me.id).sort((a,b) => a.timestamp - b.timestamp);
 
-  const ranked = scores.map((s, i) => ({ i, s })).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
-  const strengths = ranked.slice(0, 3);
-  const weaknesses = ranked.slice(-3).reverse();
+  // ترتيب المهارات لعرضها في القائمة (الأفضل أولاً)
+  const sortedSkills = scores.map((s, i) => ({ i, s })).sort((a,b) => b.s - a.s);
 
   document.getElementById('app').innerHTML = `
+    <!-- عنوان المستوى الأول الواضح -->
+    <div class="level-title">🏆 المستوى الأول - مرحلة التأسيس</div>
+
     <div class="card" style="text-align:center; border-top: 5px solid #28a745; background:#222;">
       <div style="display:flex; justify-content:center; margin-bottom:10px;">
         <input type="file" id="traineePhoto" accept="image/*" style="display:none" onchange="uploadPhoto(event)">
@@ -661,21 +620,42 @@ async function renderTrainee() {
       <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
     </div>
 
-    <!-- شريط التقدم الأزرق -->
     <div class="card">
       <h3 style="margin-bottom:10px;color:#ffffff">📏 مستوى المهارات الإجمالي (عرضي)</h3>
       <div class="progress-container"><div class="progress-bar" style="width: ${(avg / 10) * 100}%;">${avg}/10</div></div>
     </div>
 
-    <!-- لوحة البيانات الاحترافية (الرسم البياني الجديد) -->
-    <div class="sports-dashboard">
-      <h3>📊 لوحة الأداء الرياضي</h3>
-      <div class="chart-container-dashboard">
-        <canvas id="proRadarChart"></canvas>
+    <!-- مفتاح الألوان التوضيحي -->
+    <div class="color-legend">
+      <div class="legend-item"><div class="legend-color" style="background: #dc3545;"></div> ضعيف</div>
+      <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div> جيد</div>
+      <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div> جيد جداً</div>
+      <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
+    </div>
+
+    <!-- الرسم البياني الشريطي الأفقي للمهارات الـ 20 -->
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">📊 تقييم المهارات (20 مهارة)</h3>
+      <div style="height: 600px; width: 100%;">
+        <canvas id="horizontalBarChart"></canvas>
       </div>
-      <div class="chart-container-dashboard" style="height: 150px;">
-        <canvas id="proBarChart"></canvas>
-      </div>
+    </div>
+
+    <!-- الرادار الكلاسيكي (خيط العنكبوت) -->
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
+      <canvas id="radarChart" style="max-height:350px"></canvas>
+    </div>
+
+    <!-- قائمة المهارات المفصلة -->
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">📋 تفاصيل المهارات</h3>
+      ${sortedSkills.map(x => `
+        <div class="skill-list-item">
+          <span class="name">${x.i+1}. ${SKILLS[x.i].name}</span>
+          <span class="score-badge" style="background: ${getScoreColor(x.s)};">${x.s}/10 (${getScoreLabel(x.s)})</span>
+        </div>
+      `).join('')}
     </div>
 
     <!-- الواجبات المنزلية - للقراءة فقط -->
@@ -699,29 +679,6 @@ async function renderTrainee() {
     </div>
 
     <div class="card">
-      <h3 style="color:#28a745;margin-bottom:10px">💪 نقاط القوة</h3>
-      ${strengths.length ? strengths.map(x => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #333"><span style="font-size:13px; color:#eee;">${SKILLS[x.i].name}</span><span style="color:#28a745;font-weight:bold">${x.s}/10</span></div>`).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات</p>'}
-    </div>
-
-    <div class="card">
-      <h3 style="color:#dc3545;margin-bottom:10px">⚠️ نقاط الضعف</h3>
-      ${weaknesses.length ? weaknesses.map(x => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #333"><span style="font-size:13px; color:#eee;">${SKILLS[x.i].name}</span><span style="color:#dc3545;font-weight:bold">${x.s}/10</span></div>`).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات</p>'}
-    </div>
-
-    <div class="card">
-      <h3 style="margin-bottom:15px;color:#ffffff">📸 المهارات التوضيحية</h3>
-      <p style="font-size:12px;color:#aaa;margin-bottom:10px;">اضغط على أي مهارة لعرض الصورة والشرح</p>
-      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;">
-        ${SKILLS.map((s, i) => `
-          <div style="background:#333; border:1px solid #444; border-radius:8px; padding:10px; text-align:center; cursor:pointer;" onclick="openModal(${i})">
-            <img src="${i+1}.jpg" style="width:100%; height:80px; object-fit:cover; border-radius:6px; margin-bottom:5px;">
-            <div style="font-size:11px; font-weight:bold; color:#ffffff;">${i+1}. ${s.name}</div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-
-    <div class="card">
       <h3 style="margin-bottom:10px;color:#ffffff">📈 تطور الأداء</h3>
       <canvas id="lineChart" style="max-height:200px"></canvas>
     </div>
@@ -729,21 +686,44 @@ async function renderTrainee() {
   `;
 
   setTimeout(() => {
-    // 1. رسم الرادار الاحترافي (الملون)
-    new Chart(document.getElementById('proRadarChart'), {
+    // 1. الرسم البياني الشريطي الأفقي (كما في الصورة)
+    new Chart(document.getElementById('horizontalBarChart'), {
+      type: 'bar',
+      data: {
+        labels: SKILLS.map((s, i) => `${i+1}. ${s.name}`),
+        datasets: [{
+          label: 'التقييم',
+          data: scores,
+          backgroundColor: scores.map(s => getScoreColor(s)),
+          borderRadius: 5,
+          barThickness: 15
+        }]
+      },
+      options: {
+        indexAxis: 'y', // هذا ما يجعله أفقياً
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { min: 0, max: 10, grid: { color: '#444' }, ticks: { color: '#fff' } },
+          y: { grid: { display: false }, ticks: { color: '#fff', font: { size: 10 } } }
+        }
+      }
+    });
+
+    // 2. الرادار الكلاسيكي (خيط العنكبوت)
+    new Chart(document.getElementById('radarChart'), {
       type: 'radar',
       data: {
-        labels: SKILL_CATEGORIES.map(c => c.name),
+        labels: SKILLS.map((_, i) => 'م' + (i+1)),
         datasets: [{
-          label: 'مستوى المهارة',
-          data: categoryScores,
+          label: 'التقييم',
+          data: scores,
           backgroundColor: 'rgba(0, 168, 255, 0.2)',
-          borderColor: '#f39c12',
-          borderWidth: 3,
-          pointBackgroundColor: '#f39c12',
+          borderColor: '#00a8ff',
+          borderWidth: 2,
+          pointBackgroundColor: scores.map(s => getScoreColor(s)),
           pointBorderColor: '#fff',
-          pointRadius: 4,
-          pointHoverRadius: 6
+          pointRadius: 4
         }]
       },
       options: {
@@ -752,41 +732,11 @@ async function renderTrainee() {
         scales: {
           r: {
             min: 0, max: 10,
-            grid: { color: ['#ff4d4d', '#ffc107', '#28a745', '#00a8ff'].map(c => c + '40'), circular: true },
-            angleLines: { color: '#ffffff30' },
-            pointLabels: { color: '#fff', font: { size: 11, weight: 'bold' } },
+            grid: { color: '#444' },
+            angleLines: { color: '#444' },
+            pointLabels: { color: '#fff', font: { size: 10 } },
             ticks: { display: false }
           }
-        }
-      }
-    });
-
-    // 2. رسم الأعمدة الاحترافي
-    new Chart(document.getElementById('proBarChart'), {
-      type: 'bar',
-      data: {
-        labels: SKILL_CATEGORIES.map(c => c.name),
-        datasets: [{
-          label: 'المستوى',
-          data: categoryScores,
-          backgroundColor: [
-            'rgba(220, 53, 69, 0.8)',   // أحمر
-            'rgba(255, 193, 7, 0.8)',   // أصفر
-            'rgba(40, 167, 69, 0.8)',   // أخضر
-            'rgba(0, 168, 255, 0.8)',   // أزرق
-            'rgba(153, 102, 255, 0.8)'  // بنفسجي
-          ],
-          borderColor: ['#dc3545', '#ffc107', '#28a745', '#00a8ff', '#9966ff'],
-          borderWidth: 1,
-          borderRadius: 5
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { beginAtZero: true, max: 10, grid: { color: '#ffffff10' }, ticks: { color: '#fff' } },
-          x: { grid: { display: false }, ticks: { color: '#fff', font: { size: 10 } } }
         }
       }
     });
