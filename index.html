@@ -290,8 +290,8 @@ const COACH_PASS = "mjr65656";
 
 // ========== المشرفون ==========
 const SUPERVISORS = {
-  "ahmad-hr": { name: "المشرف أحمد", username: "ahmad-hr", password: "Ah112233", uid: "ahmad" },
-  "noor-it":  { name: "المشرف نور",  username: "noor-it",  password: "No112233", uid: "noor"  }
+  "ahmad": { name: "المشرف أحمد", username: "ahmad", password: "Ah112233", uid: "ahmad" },
+  "noor":  { name: "المشرف نور",  username: "noor",  password: "No112233", uid: "noor"  }
 };
 
 let currentUser = null;
@@ -650,20 +650,29 @@ async function doLogin() {
   const pass = document.getElementById('loginPass').value.trim();
   if(!id || !pass) return alert('يرجى إدخال البيانات');
 
+  // 1. التحقق من المدرب
   if ((id === COACH_USER.toLowerCase() || id === COACH_EMAIL.toLowerCase()) && pass === COACH_PASS) {
     currentUser = { role: 'coach', name: 'الكابتن ماهر' };
     return renderCoach();
   }
 
-  const supervisor = Object.values(SUPERVISORS).find(s =>
-    (s.username.toLowerCase() === id) && s.password === pass
-  );
-  if (supervisor) {
-    currentUser = { role: 'supervisor', uid: supervisor.uid, name: supervisor.name, username: supervisor.username };
+  // 2. التحقق من المشرفين (تم تبسيط الشرط لضمان العمل)
+  if (id === "ahmad" && pass === "Ah112233") {
+    currentUser = { role: 'supervisor', uid: "ahmad", name: "المشرف أحمد", username: "ahmad" };
+    return renderSupervisorDashboard();
+  }
+  
+  if (id === "noor" && pass === "No112233") {
+    currentUser = { role: 'supervisor', uid: "noor", name: "المشرف نور", username: "noor" };
     return renderSupervisorDashboard();
   }
 
-  const trainee = localTrainees.find(t => (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && t.password === pass);
+  // 3. التحقق من المتدربين
+  const trainee = localTrainees.find(t => 
+    (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && 
+    t.password === pass
+  );
+
   if(trainee) {
     currentUser = { role: 'trainee', ...trainee };
     renderTrainee();
