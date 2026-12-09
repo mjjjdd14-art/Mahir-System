@@ -173,7 +173,7 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 </head>
 <body>
 
-<!-- نافذة المهارة -->
+<!-- النوافذ المنبثقة (Modals) -->
 <div id="skillModal" class="modal">
   <div class="modal-content">
     <img id="modalImg" class="modal-img" src="" alt="صورة المهارة">
@@ -183,7 +183,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- نافذة إضافة واجب -->
 <div id="hwModal" class="modal">
   <div class="modal-content">
     <h3>📝 إضافة واجب منزلي</h3>
@@ -201,7 +200,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- نافذة اعتماد الواجب -->
 <div id="signModal" class="modal">
   <div class="modal-content">
     <h3>✅ اعتماد الواجب</h3>
@@ -212,7 +210,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- نافذة تعديل الاسم -->
 <div id="nameModal" class="modal">
   <div class="modal-content">
     <h3>✏️ تعديل الاسم</h3>
@@ -223,7 +220,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- نافذة نسيت كلمة المرور -->
 <div id="resetPassModal" class="modal">
   <div class="modal-content">
     <h3>🔑 استعادة كلمة المرور</h3>
@@ -237,7 +233,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- نافذة تعديل كلمة المرور (للمدرب) -->
 <div id="editPassModal" class="modal">
   <div class="modal-content">
     <h3>🔑 تعديل كلمة مرور المتدرب</h3>
@@ -287,12 +282,6 @@ const SKILLS = [
 const COACH_USER = "Mahir14"; 
 const COACH_EMAIL = "Mahir14@hotmail.com";
 const COACH_PASS = "mjr65656";
-
-// ========== المشرفون ==========
-const SUPERVISORS = {
-  "ahmad": { name: "المشرف أحمد", username: "ahmad", password: "Ah112233", uid: "ahmad" },
-  "noor":  { name: "المشرف نور",  username: "noor",  password: "No112233", uid: "noor"  }
-};
 
 let currentUser = null;
 let localTrainees = [];
