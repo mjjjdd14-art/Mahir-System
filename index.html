@@ -114,6 +114,8 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .progress-container { background: #333; border-radius: 10px; height: 20px; width: 100%; margin-top: 10px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
 .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0056b3, #00a8ff); transition: width 0.5s ease-in-out; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold; }
 
+.hw-preview { width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin-top: 10px; border: 1px solid #444; display: none; }
+
 .hw-item { background: #222; border: 1px solid #444; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
 .hw-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .hw-badge { background: #cc0000; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
@@ -281,7 +283,6 @@ const COACH_USER = "Mahir14";
 const COACH_EMAIL = "Mahir14@hotmail.com";
 const COACH_PASS = "mjr65656";
 
-// المشرفون (سيتم التعرف عليهم من خلال اسم المستخدم في قاعدة البيانات)
 const SUPERVISOR_USERNAMES = ["ahmad", "noor"];
 
 let currentUser = null;
@@ -646,18 +647,20 @@ async function doLogin() {
     return renderCoach();
   }
 
-  // 2. التحقق من المشرفين (أحمد أو نور) بناءً على اسم المستخدم
+  // 2. التحقق من المشرفين (أحمد ونور)
   if (SUPERVISOR_USERNAMES.includes(id)) {
-    // نبحث عن بيانات المشرف في قاعدة البيانات لنتأكد من كلمة المرور
     const supervisor = localTrainees.find(t => t.username.toLowerCase() === id && t.password === pass);
     if (supervisor) {
       const supervisorName = id === 'ahmad' ? 'المشرف أحمد' : 'المشرف نور';
       currentUser = { role: 'supervisor', uid: id, name: supervisorName, username: id };
       return renderSupervisorDashboard();
+    } else {
+      alert('❌ كلمة المرور الخاصة بالمشرف غير صحيحة.');
+      return;
     }
   }
 
-  // 3. التحقق من المتدربين (باقي الحسابات)
+  // 3. التحقق من المتدربين
   const trainee = localTrainees.find(t => 
     (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && 
     t.password === pass
@@ -858,12 +861,16 @@ async function renderEvaluate(traineeId) {
     <div class="card" style="background: #332200; border-right: 5px solid #ffc107;">
       <h4 style="margin-bottom:10px; color:#ffc107;">🔑 بيانات المتدرب</h4>
       <div style="display:flex; align-items:center; gap:12px;">
-        ${renderAvatar(trainee, 70)}
+        <div style="position:relative; cursor:pointer;" onclick="document.getElementById('coachUploadPhoto').click()">
+          ${renderAvatar(trainee, 70)}
+          <div style="position:absolute; bottom:-5px; right:-5px; background:#ffc107; color:#000; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:14px;">📷</div>
+        </div>
         <div style="flex:1; min-width:0;">
           <p style="font-size:14px; color:#fff; margin:0 0 4px 0; font-weight:bold;">${trainee.name ? trainee.name : trainee.username}</p>
           <p style="font-size:12px; color:#ccc; margin:0;">المستخدم: <b>${trainee.username}</b></p>
           <p style="font-size:12px; color:#ccc; margin:0;">العمر: <b>${trainee.age ? trainee.age + ' سنة' : 'غير محدد'}</b></p>
         </div>
+        <input type="file" id="coachUploadPhoto" accept="image/*" style="display:none" onchange="uploadPhotoForTrainee(event, '${trainee.id}')">
       </div>
     </div>
 
@@ -936,6 +943,19 @@ async function renderEvaluate(traineeId) {
   }, 100);
 }
 
+async function uploadPhotoForTrainee(event, traineeId) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const base64Image = e.target.result;
+    await updateTraineeInDB(traineeId, { photo: base64Image });
+    alert('✅ تم تحديث صورة المتدرب بنجاح!');
+    renderEvaluate(traineeId);
+  };
+  reader.readAsDataURL(file);
+}
+
 async function saveEval(traineeId, btn) {
   btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
   const now = Date.now();
@@ -977,7 +997,6 @@ async function renderSupervisorDashboard() {
   await fetchTrainees();
   await fetchLikes();
 
-  // استبعاد المشرفين من قائمة المتدربين (حتى لا يظهروا في القائمة)
   const displayTrainees = localTrainees.filter(t => !SUPERVISOR_USERNAMES.includes(t.username.toLowerCase()));
 
   document.getElementById('app').innerHTML = `
@@ -1032,6 +1051,14 @@ async function renderSupervisorEvaluate(traineeId) {
   const myLikes = localLikes.filter(l => l.traineeId === traineeId && l.supervisorUid === currentUser.uid);
   const likeKey = (skillId) => myLikes.find(l => l.skillId === skillId);
 
+  const scores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
+  const evaluatedCount = scores.filter(s => s > 0).length;
+  const avg = evaluatedCount ? (scores.reduce((a,b)=>a+b,0) / SKILLS.length).toFixed(1) : '0.0';
+
+  const rankedDesc = scores.map((s, i) => ({ i, s })).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
+  const top6 = rankedDesc.slice(0, 6);
+  const bottom6 = [...rankedDesc].reverse().slice(0, 6); 
+
   document.getElementById('app').innerHTML = `
     <button class="btn btn-outline" onclick="renderSupervisorDashboard()" style="margin-bottom:10px">← رجوع للقائمة</button>
 
@@ -1046,9 +1073,74 @@ async function renderSupervisorEvaluate(traineeId) {
       </div>
     </div>
 
-    <div class="card" style="background:#222;">
-      <h3 style="margin-bottom:10px;color:#fff;">📊 تقييمات المهارات (20)</h3>
-      <p style="font-size:12px; color:#aaa; margin-bottom:15px;">يمكنك وضع علامة إعجاب 👍 على المهارات التي أعجبتك — لا يمكنك تعديل الدرجات.</p>
+    <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+      <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
+      <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;color:#ffffff">📏 مستوى المهارات الإجمالي (عرضي)</h3>
+      <div class="progress-container"><div class="progress-bar" style="width: ${(avg / 10) * 100}%;">${avg}/10</div></div>
+    </div>
+
+    <div class="color-legend">
+      <div class="legend-item"><div class="legend-color" style="background: #dc3545;"></div> ضعيف</div>
+      <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div> جيد</div>
+      <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div> جيد جداً</div>
+      <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
+    </div>
+
+    <div class="pro-dashboard">
+      <h3>💪 أبرز 6 مهارات متفوق بها</h3>
+      <div class="dashboard-grid">
+        <div class="radar-box"><canvas id="supTop6Radar"></canvas></div>
+        <div class="bars-box">
+          ${top6.length ? top6.map(x => `
+            <div class="pro-bar-row">
+              <div class="pro-bar-header">
+                <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+                <div class="pro-bar-value">${x.s}/10</div>
+              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
+            </div>
+          `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="pro-dashboard">
+      <h3>⚠️ أقل 6 مهارات تحتاج تطوير</h3>
+      <div class="dashboard-grid">
+        <div class="radar-box"><canvas id="supBottom6Radar"></canvas></div>
+        <div class="bars-box">
+          ${bottom6.length ? bottom6.map(x => `
+            <div class="pro-bar-row">
+              <div class="pro-bar-header">
+                <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+                <div class="pro-bar-value">${x.s}/10</div>
+              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
+            </div>
+          `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">📊 تقييم المهارات (20 مهارة)</h3>
+      <div style="height: 600px; width: 100%;">
+        <canvas id="supHorizontalBarChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
+      <canvas id="supRadarChart" style="max-height:350px"></canvas>
+    </div>
+
+    <div class="card" style="background:#222; border-right:5px solid #ffb800;">
+      <h3 style="margin-bottom:10px;color:#ffb800;">👍 وضع الإعجابات</h3>
+      <p style="font-size:12px; color:#aaa; margin-bottom:15px;">اضغط على زر الإعجاب بجانب المهارة التي أعجبتك.</p>
       ${SKILLS.map((s, i) => {
         const score = lastBySkill[i] ? lastBySkill[i].score : null;
         const myLike = likeKey(i);
@@ -1073,6 +1165,44 @@ async function renderSupervisorEvaluate(traineeId) {
     </div>
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
   `;
+
+  setTimeout(() => {
+    const proRadarOptions = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: { min: 0, max: 10, grid: { color: '#1e293b', circular: true }, angleLines: { color: '#1e293b' }, pointLabels: { color: '#e2e8f0', font: { size: 9, weight: 'bold' } }, ticks: { display: false, stepSize: 2 } }
+      }
+    };
+
+    if(top6.length) {
+      new Chart(document.getElementById('supTop6Radar'), {
+        type: 'radar',
+        data: { labels: top6.map(x => SKILLS[x.i].name), datasets: [{ data: top6.map(x => x.s), backgroundColor: 'rgba(40, 167, 69, 0.15)', borderColor: '#28a745', borderWidth: 2, pointBackgroundColor: '#28a745', pointBorderColor: '#fff', pointRadius: 3 }] },
+        options: proRadarOptions
+      });
+    }
+
+    if(bottom6.length) {
+      new Chart(document.getElementById('supBottom6Radar'), {
+        type: 'radar',
+        data: { labels: bottom6.map(x => SKILLS[x.i].name), datasets: [{ data: bottom6.map(x => x.s), backgroundColor: 'rgba(220, 53, 69, 0.15)', borderColor: '#dc3545', borderWidth: 2, pointBackgroundColor: '#dc3545', pointBorderColor: '#fff', pointRadius: 3 }] },
+        options: proRadarOptions
+      });
+    }
+
+    new Chart(document.getElementById('supHorizontalBarChart'), {
+      type: 'bar',
+      data: { labels: SKILLS.map((s, i) => `${i+1}. ${s.name}`), datasets: [{ label: 'التقييم', data: scores, backgroundColor: scores.map(s => getScoreColor(s)), borderRadius: 5, barThickness: 15 }] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 10, grid: { color: '#444' }, ticks: { color: '#fff' } }, y: { grid: { display: false }, ticks: { color: '#fff', font: { size: 10 } } } } }
+    });
+
+    new Chart(document.getElementById('supRadarChart'), {
+      type: 'radar',
+      data: { labels: SKILLS.map((_, i) => 'م' + (i+1)), datasets: [{ label: 'التقييم', data: scores, backgroundColor: 'rgba(0, 168, 255, 0.2)', borderColor: '#00a8ff', borderWidth: 2, pointBackgroundColor: scores.map(s => getScoreColor(s)), pointBorderColor: '#fff', pointRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 10, grid: { color: '#444' }, angleLines: { color: '#444' }, pointLabels: { color: '#fff', font: { size: 10 } }, ticks: { display: false } } } }
+    });
+  }, 100);
 }
 
 async function giveSupervisorLike(traineeId, skillId) {
@@ -1185,9 +1315,7 @@ async function renderTrainee() {
     <div class="pro-dashboard">
       <h3>💪 أبرز 6 مهارات متفوق بها</h3>
       <div class="dashboard-grid">
-        <div class="radar-box">
-          <canvas id="top6Radar"></canvas>
-        </div>
+        <div class="radar-box"><canvas id="top6Radar"></canvas></div>
         <div class="bars-box">
           ${top6.length ? top6.map(x => `
             <div class="pro-bar-row">
@@ -1195,9 +1323,7 @@ async function renderTrainee() {
                 <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
                 <div class="pro-bar-value">${x.s}/10</div>
               </div>
-              <div class="pro-bar-track">
-                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
-              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
@@ -1207,9 +1333,7 @@ async function renderTrainee() {
     <div class="pro-dashboard">
       <h3>⚠️ أقل 6 مهارات تحتاج تطوير</h3>
       <div class="dashboard-grid">
-        <div class="radar-box">
-          <canvas id="bottom6Radar"></canvas>
-        </div>
+        <div class="radar-box"><canvas id="bottom6Radar"></canvas></div>
         <div class="bars-box">
           ${bottom6.length ? bottom6.map(x => `
             <div class="pro-bar-row">
@@ -1217,9 +1341,7 @@ async function renderTrainee() {
                 <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
                 <div class="pro-bar-value">${x.s}/10</div>
               </div>
-              <div class="pro-bar-track">
-                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
-              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
@@ -1282,31 +1404,14 @@ async function renderTrainee() {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        r: {
-          min: 0, max: 10,
-          grid: { color: '#1e293b', circular: true },
-          angleLines: { color: '#1e293b' },
-          pointLabels: { color: '#e2e8f0', font: { size: 9, weight: 'bold' } },
-          ticks: { display: false, stepSize: 2 }
-        }
+        r: { min: 0, max: 10, grid: { color: '#1e293b', circular: true }, angleLines: { color: '#1e293b' }, pointLabels: { color: '#e2e8f0', font: { size: 9, weight: 'bold' } }, ticks: { display: false, stepSize: 2 } }
       }
     };
 
     if(top6.length) {
       new Chart(document.getElementById('top6Radar'), {
         type: 'radar',
-        data: {
-          labels: top6.map(x => SKILLS[x.i].name),
-          datasets: [{
-            data: top6.map(x => x.s),
-            backgroundColor: 'rgba(40, 167, 69, 0.15)',
-            borderColor: '#28a745',
-            borderWidth: 2,
-            pointBackgroundColor: '#28a745',
-            pointBorderColor: '#fff',
-            pointRadius: 3
-          }]
-        },
+        data: { labels: top6.map(x => SKILLS[x.i].name), datasets: [{ data: top6.map(x => x.s), backgroundColor: 'rgba(40, 167, 69, 0.15)', borderColor: '#28a745', borderWidth: 2, pointBackgroundColor: '#28a745', pointBorderColor: '#fff', pointRadius: 3 }] },
         options: proRadarOptions
       });
     }
@@ -1314,73 +1419,21 @@ async function renderTrainee() {
     if(bottom6.length) {
       new Chart(document.getElementById('bottom6Radar'), {
         type: 'radar',
-        data: {
-          labels: bottom6.map(x => SKILLS[x.i].name),
-          datasets: [{
-            data: bottom6.map(x => x.s),
-            backgroundColor: 'rgba(220, 53, 69, 0.15)',
-            borderColor: '#dc3545',
-            borderWidth: 2,
-            pointBackgroundColor: '#dc3545',
-            pointBorderColor: '#fff',
-            pointRadius: 3
-          }]
-        },
+        data: { labels: bottom6.map(x => SKILLS[x.i].name), datasets: [{ data: bottom6.map(x => x.s), backgroundColor: 'rgba(220, 53, 69, 0.15)', borderColor: '#dc3545', borderWidth: 2, pointBackgroundColor: '#dc3545', pointBorderColor: '#fff', pointRadius: 3 }] },
         options: proRadarOptions
       });
     }
 
     new Chart(document.getElementById('horizontalBarChart'), {
       type: 'bar',
-      data: {
-        labels: SKILLS.map((s, i) => `${i+1}. ${s.name}`),
-        datasets: [{
-          label: 'التقييم',
-          data: scores,
-          backgroundColor: scores.map(s => getScoreColor(s)),
-          borderRadius: 5,
-          barThickness: 15
-        }]
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { min: 0, max: 10, grid: { color: '#444' }, ticks: { color: '#fff' } },
-          y: { grid: { display: false }, ticks: { color: '#fff', font: { size: 10 } } }
-        }
-      }
+      data: { labels: SKILLS.map((s, i) => `${i+1}. ${s.name}`), datasets: [{ label: 'التقييم', data: scores, backgroundColor: scores.map(s => getScoreColor(s)), borderRadius: 5, barThickness: 15 }] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 10, grid: { color: '#444' }, ticks: { color: '#fff' } }, y: { grid: { display: false }, ticks: { color: '#fff', font: { size: 10 } } } } }
     });
 
     new Chart(document.getElementById('radarChart'), {
       type: 'radar',
-      data: {
-        labels: SKILLS.map((_, i) => 'م' + (i+1)),
-        datasets: [{
-          label: 'التقييم',
-          data: scores,
-          backgroundColor: 'rgba(0, 168, 255, 0.2)',
-          borderColor: '#00a8ff',
-          borderWidth: 2,
-          pointBackgroundColor: scores.map(s => getScoreColor(s)),
-          pointBorderColor: '#fff',
-          pointRadius: 4
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          r: {
-            min: 0, max: 10,
-            grid: { color: '#444' },
-            angleLines: { color: '#444' },
-            pointLabels: { color: '#fff', font: { size: 10 } },
-            ticks: { display: false }
-          }
-        }
-      }
+      data: { labels: SKILLS.map((_, i) => 'م' + (i+1)), datasets: [{ label: 'التقييم', data: scores, backgroundColor: 'rgba(0, 168, 255, 0.2)', borderColor: '#00a8ff', borderWidth: 2, pointBackgroundColor: scores.map(s => getScoreColor(s)), pointBorderColor: '#fff', pointRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 10, grid: { color: '#444' }, angleLines: { color: '#444' }, pointLabels: { color: '#fff', font: { size: 10 } }, ticks: { display: false } } } }
     });
 
     const sessions = {};
