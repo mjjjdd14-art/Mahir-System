@@ -27,7 +27,6 @@ window.firebaseDB = { db, collection, getDocs, addDoc, query, where, deleteDoc, 
 
 body { background: #111111; padding: 20px; color: #333; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
 
-/* التوسيع للشاشات الكبيرة (الكمبيوتر والوضع العرضي) */
 .app { 
   width: 100%; 
   max-width: 500px; 
@@ -75,78 +74,19 @@ input::placeholder, textarea::placeholder { color: #999; }
 .skill-score { color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px; transition: 0.3s; background: #cc0000; }
 input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-radius: 4px; transition: 0.2s; padding: 0; }
 
-/* ================== التصميم الجديد للمتدربين ================== */
-.trainee-item { 
-  display: flex; 
-  flex-direction: column;
-  padding: 15px; 
-  background: #222; 
-  border-radius: 10px; 
-  margin-bottom: 10px; 
-  border: 1px solid #333; 
-  color: #eee; 
-}
-
-.trainee-top-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
+.trainee-item { display: flex; flex-direction: column; padding: 15px; background: #222; border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; color: #eee; }
+.trainee-top-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .trainee-info { flex: 1; min-width: 0; text-align: right; }
 .trainee-name { font-weight: bold; font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trainee-age { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
 
-.trainee-actions-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
-}
+.trainee-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .trainee-actions-grid .full-width-btn { grid-column: 1 / -1; }
 
-.coach-avatar-square {
-  width: 65px;
-  height: 65px;
-  border-radius: 12px;
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px dashed #cbd5e1;
-  flex-shrink: 0;
-  position: relative;
-  overflow: visible;
-}
-.coach-avatar-square img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 10px;
-}
-.coach-avatar-square svg {
-  width: 35px;
-  height: 35px;
-  fill: #64748b;
-}
-.coach-avatar-square .plus-badge {
-  position: absolute;
-  bottom: -4px;
-  right: -4px;
-  width: 22px;
-  height: 22px;
-  background: #ffffff;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-  font-size: 14px;
-  color: #64748b;
-  font-weight: bold;
-  border: 1px solid #cbd5e1;
-}
+.coach-avatar-square { width: 65px; height: 65px; border-radius: 12px; background: #ffffff; display: flex; align-items: center; justify-content: center; border: 2px dashed #cbd5e1; flex-shrink: 0; position: relative; overflow: visible; }
+.coach-avatar-square img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.coach-avatar-square svg { width: 35px; height: 35px; fill: #64748b; }
+.coach-avatar-square .plus-badge { position: absolute; bottom: -4px; right: -4px; width: 22px; height: 22px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.2); font-size: 14px; color: #64748b; font-weight: bold; border: 1px solid #cbd5e1; }
 
 .profile-avatar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; }
 .profile-avatar { width: 110px; height: 110px; border-radius: 20px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; border: 2px dashed #cbd5e1; overflow: visible; transition: 0.3s; }
@@ -209,6 +149,26 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .skills-grid-item:hover { transform: scale(1.02); border-color: #fff; }
 .skills-grid-item img { width:100%; height:80px; object-fit:cover; border-radius:6px; margin-bottom:5px; }
 .skills-grid-item .name { font-size:11px; font-weight:bold; color:#ffffff; }
+
+/* ========== ستايلات المشرف والإعجابات ========== */
+.supervisor-badge { display:inline-block; background:#0d6efd; color:#fff; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold; margin-bottom:8px; }
+.skill-row-supervisor { display:flex; align-items:center; gap:10px; padding:12px 5px; border-bottom:1px solid #333; color:#eee; }
+.like-btn { background: transparent; border: 2px solid #ffb800; color: #ffb800; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s; flex-shrink: 0; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.like-btn:hover { background: rgba(255, 184, 0, 0.15); }
+.like-btn.liked { background: #28a745; border-color: #28a745; color: #fff; }
+.like-btn.liked:hover { background: #1e7e34; }
+.like-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.like-note { background: linear-gradient(135deg, #332200 0%, #1a1100 100%); border: 1px solid #ffb800; border-radius: 10px; padding: 12px; margin-bottom: 10px; position: relative; }
+.like-note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.like-note-supervisor { color: #ffb800; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+.like-note-time { color: #888; font-size: 10px; }
+.like-note-body { color: #eee; font-size: 13px; line-height: 1.6; margin-bottom: 10px; }
+.like-note-skill { color: #4dff4d; font-weight: bold; }
+.trainee-like-btn { background: transparent; border: 2px solid #00a8ff; color: #00a8ff; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+.trainee-like-btn:hover { background: rgba(0, 168, 255, 0.15); }
+.trainee-like-btn.liked { background: #28a745; border-color: #28a745; color: #fff; }
+.trainee-like-btn.liked:hover { background: #1e7e34; }
 </style>
 </head>
 <body>
@@ -263,7 +223,7 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- نافذة نسيت كلمة المرور (للمتدرب) -->
+<!-- نافذة نسيت كلمة المرور -->
 <div id="resetPassModal" class="modal">
   <div class="modal-content">
     <h3>🔑 استعادة كلمة المرور</h3>
@@ -328,26 +288,27 @@ const COACH_USER = "Mahir14";
 const COACH_EMAIL = "Mahir14@hotmail.com";
 const COACH_PASS = "mjr65656";
 
+// ========== المشرفون ==========
+const SUPERVISORS = {
+  "ahmad-hr": { name: "المشرف أحمد", username: "Ahmad-HR", password: "Ah112233", uid: "ahmad" },
+  "noor-it":  { name: "المشرف نور",  username: "Noor-IT",  password: "No112233", uid: "noor"  }
+};
+
 let currentUser = null;
 let localTrainees = [];
 let localEvals = [];
 let localHomeworks = []; 
+let localLikes = [];
 let appSettings = { headerBg: "", logo: "" };
 let currentHwTraineeId = null; 
 let currentSignHwId = null; 
-let pendingCustomImages = []; // لتخزين صور الواجب المتعددة
+let pendingCustomImages = [];
 
 function getScoreColor(score) {
   if (score <= 2) return '#dc3545';
   if (score <= 5) return '#ffc107';
   if (score <= 8) return '#28a745';
   return '#00a8ff';
-}
-function getScoreLabel(score) {
-  if (score <= 2) return 'ضعيف';
-  if (score <= 5) return 'جيد';
-  if (score <= 8) return 'جيد جداً';
-  return 'ممتاز';
 }
 
 function setHeader(sub) { document.getElementById('headerSub').textContent = sub; }
@@ -412,7 +373,6 @@ function openHwModal(traineeId) {
 }
 function closeHwModal() { document.getElementById('hwModal').style.display = 'none'; currentHwTraineeId = null; }
 
-// معاينة الصور المتعددة
 function previewCustomImages(event) {
   const files = Array.from(event.target.files).slice(0, 3);
   pendingCustomImages = [];
@@ -460,7 +420,7 @@ async function saveHomework(btn) {
     await addDoc(collection(db, "homeworks"), {
       traineeId: currentHwTraineeId,
       images: finalImages,
-      image: finalImages[0] || "", // للتوافق
+      image: finalImages[0] || "",
       isCustom: pendingCustomImages.length > 0,
       note, extraNote, signature: "", timestamp: Date.now()
     });
@@ -506,7 +466,6 @@ async function deleteHomework(hwId) {
   } catch(e) { alert('❌ حدث خطأ'); }
 }
 
-// دوال استعادة كلمة المرور (للمتدرب)
 function openResetModal() {
   document.getElementById('resetUsername').value = '';
   document.getElementById('resetEmail').value = '';
@@ -558,7 +517,6 @@ async function doResetPassword(btn) {
   }
 }
 
-// دوال تعديل كلمة المرور (للمدرب)
 let currentEditTraineeId = null;
 function openEditPassModal(traineeId, username) {
   currentEditTraineeId = traineeId;
@@ -585,7 +543,6 @@ async function saveNewPassword(btn) {
     btn.innerText = '💾 حفظ التعديل'; btn.disabled = false;
   }
 }
-
 
 async function fetchSettings() {
   try {
@@ -617,6 +574,11 @@ async function fetchHomeworks() {
   const querySnapshot = await getDocs(collection(db, "homeworks"));
   localHomeworks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 }
+async function fetchLikes() {
+  const { db, collection, getDocs } = window.firebaseDB;
+  const snap = await getDocs(collection(db, "likes"));
+  localLikes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
 async function saveTraineeToDB(trainee) {
   const { db, collection, addDoc } = window.firebaseDB;
   const docRef = await addDoc(collection(db, "trainees"), trainee);
@@ -626,14 +588,43 @@ async function deleteTraineeFromDB(id) {
   const { db, doc, deleteDoc } = window.firebaseDB;
   await deleteDoc(doc(db, "trainees", id));
 }
-async function saveEvalToDB(evalData) {
-  const { db, collection, addDoc } = window.firebaseDB;
-  await addDoc(collection(db, "evals"), evalData);
-}
 async function updateTraineeInDB(id, data) {
   const { db, doc, updateDoc } = window.firebaseDB;
   await updateDoc(doc(db, "trainees", id), data);
 }
+
+// ========== دوال الإعجابات ==========
+async function addLike(traineeId, skillId, supervisorUid, supervisorName) {
+  const { db, collection, addDoc } = window.firebaseDB;
+  const exists = localLikes.find(l =>
+    l.traineeId === traineeId && l.skillId === skillId && l.supervisorUid === supervisorUid
+  );
+  if (exists) return false;
+  await addDoc(collection(db, "likes"), {
+    traineeId, skillId, supervisorUid, supervisorName,
+    traineeLikedBack: false,
+    createdAt: Date.now()
+  });
+  await fetchLikes();
+  return true;
+}
+
+async function removeLike(likeId) {
+  const { db, doc, deleteDoc } = window.firebaseDB;
+  await deleteDoc(doc(db, "likes", likeId));
+  await fetchLikes();
+}
+
+async function toggleTraineeLikeBack(likeId) {
+  const { db, doc, updateDoc } = window.firebaseDB;
+  const like = localLikes.find(l => l.id === likeId);
+  if (!like) return;
+  await updateDoc(doc(db, "likes", likeId), { traineeLikedBack: !like.traineeLikedBack });
+  await fetchLikes();
+}
+
+const LIKE_ICON = "👍";
+const DONE_ICON = "✅";
 
 function renderLogin() {
   setHeader('تسجيل الدخول الموحد');
@@ -658,10 +649,20 @@ async function doLogin() {
   const id = document.getElementById('loginId').value.trim().toLowerCase(); 
   const pass = document.getElementById('loginPass').value.trim();
   if(!id || !pass) return alert('يرجى إدخال البيانات');
+
   if ((id === COACH_USER.toLowerCase() || id === COACH_EMAIL.toLowerCase()) && pass === COACH_PASS) {
     currentUser = { role: 'coach', name: 'الكابتن ماهر' };
     return renderCoach();
   }
+
+  const supervisor = Object.values(SUPERVISORS).find(s =>
+    (s.username.toLowerCase() === id) && s.password === pass
+  );
+  if (supervisor) {
+    currentUser = { role: 'supervisor', uid: supervisor.uid, name: supervisor.name, username: supervisor.username };
+    return renderSupervisorDashboard();
+  }
+
   const trainee = localTrainees.find(t => (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && t.password === pass);
   if(trainee) {
     currentUser = { role: 'trainee', ...trainee };
@@ -744,7 +745,6 @@ async function renderCoach() {
   `;
 }
 
-// دالة عرض صور الواجب للمدرب
 function renderHwImages(hw) {
   const imgs = (hw.images && hw.images.length) ? hw.images : (hw.image ? [hw.image] : []);
   if (imgs.length === 0) return '';
@@ -849,7 +849,6 @@ async function renderEvaluate(traineeId) {
     if (!lastBySkill[e.skillId] || e.timestamp > lastBySkill[e.skillId].timestamp) lastBySkill[e.skillId] = e; 
   });
 
-  // حساب المتوسط العام
   const currentScores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
   const evaluatedCount = currentScores.filter(s => s > 0).length;
   const avg = evaluatedCount ? (currentScores.reduce((a,b)=>a+b,0) / SKILLS.length).toFixed(1) : '0.0';
@@ -869,7 +868,6 @@ async function renderEvaluate(traineeId) {
       </div>
     </div>
 
-    <!-- بطاقة المتوسط العام ومستوى المهارات -->
     <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
       <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
       <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
@@ -943,7 +941,6 @@ async function saveEval(traineeId, btn) {
   btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
   const now = Date.now();
   try {
-    // حفظ كل التقييمات دفعة واحدة أسرع بـ 20 مرة
     const { db, writeBatch, doc, collection } = window.firebaseDB;
     const batch = writeBatch(db);
     for (let i = 0; i < SKILLS.length; i++) {
@@ -960,7 +957,6 @@ async function saveEval(traineeId, btn) {
   }
 }
 
-// دالة عرض صور الواجب للمتدرب
 function renderHwImagesTrainee(hw) {
   const imgs = (hw.images && hw.images.length) ? hw.images : (hw.image ? [hw.image] : []);
   if (imgs.length === 0) return '';
@@ -975,9 +971,125 @@ function renderHwImagesTrainee(hw) {
   `;
 }
 
+// ===================== لوحة المشرف =====================
+async function renderSupervisorDashboard() {
+  setHeader('لوحة ' + currentUser.name);
+  applyHeaderBackground();
+  await fetchTrainees();
+  await fetchLikes();
+
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="background:#0a2540; border-right:5px solid #0d6efd;">
+      <span class="supervisor-badge">مشرف</span>
+      <h3 style="margin:0;color:#fff;">${currentUser.name} 👋</h3>
+      <p style="font-size:12px; color:#aac; margin-top:5px;">عرض التقييمات ووضع الإعجابات 👍 — بدون صلاحية التعديل</p>
+    </div>
+
+    <div class="card" style="background:#222;">
+      <h4 style="margin-bottom:15px;color:#fff;">👥 قائمة حراس المرمى</h4>
+      ${localTrainees.length === 0 ? '<p style="color:#888;text-align:center;">لا يوجد متدربون.</p>' : ''}
+      ${localTrainees.map(t => {
+        const likesReceived = localLikes.filter(l => l.traineeId === t.id).length;
+        const imgHtml = (t.photo && t.photo.trim() !== '')
+          ? `<img src="${t.photo}" onerror="this.outerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">`
+          : SVG_ICON;
+        return `
+        <div class="trainee-item">
+          <div class="trainee-top-row">
+            <div class="coach-avatar-square">${imgHtml}</div>
+            <div class="trainee-info">
+              <div class="trainee-name">${t.name ? t.name : t.username}</div>
+              <div class="trainee-age">🎂 ${t.age ? t.age + ' سنة' : 'غير محدد'}</div>
+              <div class="trainee-age" style="color:#ffb800;">👍 ${likesReceived} إعجاب</div>
+            </div>
+          </div>
+          <div class="trainee-actions-grid">
+            <button class="btn btn-primary full-width-btn" style="background:#0d6efd;" onclick="renderSupervisorEvaluate('${t.id}')">📊 عرض التقييم الكامل</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+  `;
+}
+
+async function renderSupervisorEvaluate(traineeId) {
+  setHeader('تقييم المتدرب');
+  applyHeaderBackground();
+  await fetchTrainees();
+  await fetchEvals();
+  await fetchLikes();
+
+  const trainee = localTrainees.find(t => t.id === traineeId);
+  if (!trainee) return renderSupervisorDashboard();
+
+  const evals = localEvals.filter(e => e.traineeId === traineeId);
+  const lastBySkill = {};
+  evals.forEach(e => { if (!lastBySkill[e.skillId] || e.timestamp > lastBySkill[e.skillId].timestamp) lastBySkill[e.skillId] = e; });
+
+  const myLikes = localLikes.filter(l => l.traineeId === traineeId && l.supervisorUid === currentUser.uid);
+  const likeKey = (skillId) => myLikes.find(l => l.skillId === skillId);
+
+  document.getElementById('app').innerHTML = `
+    <button class="btn btn-outline" onclick="renderSupervisorDashboard()" style="margin-bottom:10px">← رجوع للقائمة</button>
+
+    <div class="card" style="background:#0a2540; border-right:5px solid #0d6efd;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        ${renderAvatar(trainee, 70)}
+        <div style="flex:1;">
+          <p style="font-size:15px; color:#fff; font-weight:bold; margin:0;">${trainee.name ? trainee.name : trainee.username}</p>
+          <p style="font-size:12px; color:#aac; margin:2px 0 0 0;">المستخدم: ${trainee.username}</p>
+          <p style="font-size:12px; color:#aac; margin:2px 0 0 0;">العمر: ${trainee.age ? trainee.age + ' سنة' : 'غير محدد'}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:#222;">
+      <h3 style="margin-bottom:10px;color:#fff;">📊 تقييمات المهارات (20)</h3>
+      <p style="font-size:12px; color:#aaa; margin-bottom:15px;">يمكنك وضع علامة إعجاب 👍 على المهارات التي أعجبتك — لا يمكنك تعديل الدرجات.</p>
+      ${SKILLS.map((s, i) => {
+        const score = lastBySkill[i] ? lastBySkill[i].score : null;
+        const myLike = likeKey(i);
+        const hasScore = score !== null && score > 0;
+        return `
+          <div class="skill-row-supervisor">
+            <div class="skill-num" style="background:${hasScore ? getScoreColor(score) : '#555'};">${i+1}</div>
+            <img src="${i+1}.jpg" class="skill-img" onclick="openModal(${i})">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; color:#eee; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</div>
+              <div style="font-size:11px; color:#888; margin-top:2px;">
+                ${hasScore ? `الدرجة: <b style="color:${getScoreColor(score)}">${score}/10</b>` : '<span style="color:#666;">لم يتم التقييم بعد</span>'}
+              </div>
+            </div>
+            ${hasScore ? (myLike
+              ? `<button class="like-btn liked" onclick="removeSupervisorLike('${myLike.id}', '${traineeId}')" title="إزالة الإعجاب">${DONE_ICON} مُعجب</button>`
+              : `<button class="like-btn" onclick="giveSupervisorLike('${traineeId}', ${i})">${LIKE_ICON} إعجاب</button>`
+            ) : `<button class="like-btn" disabled>${LIKE_ICON}</button>`}
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+  `;
+}
+
+async function giveSupervisorLike(traineeId, skillId) {
+  const ok = await addLike(traineeId, skillId, currentUser.uid, currentUser.name);
+  if (ok) {
+    alert(`👍 تم تسجيل إعجابك على المهارة رقم ${skillId+1}`);
+  }
+  renderSupervisorEvaluate(traineeId);
+}
+
+async function removeSupervisorLike(likeId, traineeId) {
+  if (!confirm('هل تريد إزالة الإعجاب؟')) return;
+  await removeLike(likeId);
+  renderSupervisorEvaluate(traineeId);
+}
+
 // ===================== شاشة المتدرب =====================
 async function renderTrainee() {
-  await fetchTrainees(); // تحديث بيانات المتدرب
+  await fetchTrainees();
   const fresh = localTrainees.find(t => t.id === currentUser.id);
   if (fresh) currentUser = { role: 'trainee', ...fresh };
   const me = currentUser;
@@ -986,6 +1098,7 @@ async function renderTrainee() {
   applyHeaderBackground();
   await fetchEvals();
   await fetchHomeworks();
+  await fetchLikes();
 
   const evals = localEvals.filter(e => e.traineeId === me.id);
   const lastBySkill = {};
@@ -996,6 +1109,7 @@ async function renderTrainee() {
   const avg = evaluatedCount ? (scores.reduce((a,b)=>a+b,0) / SKILLS.length).toFixed(1) : '0.0';
 
   const myHomeworks = localHomeworks.filter(h => h.traineeId === me.id).sort((a,b) => a.timestamp - b.timestamp);
+  const myLikes = localLikes.filter(l => l.traineeId === me.id).sort((a,b) => b.createdAt - a.createdAt);
 
   const rankedDesc = scores.map((s, i) => ({ i, s })).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
   const top6 = rankedDesc.slice(0, 6);
@@ -1040,6 +1154,30 @@ async function renderTrainee() {
       <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div> جيد</div>
       <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div> جيد جداً</div>
       <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
+    </div>
+
+    <!-- مذكرات الإعجاب من المشرفين -->
+    <div class="card" style="border-right:5px solid #ffb800; background:#1a1100;">
+      <h3 style="margin-bottom:15px;color:#ffb800;">👍 مذكرات إعجاب المشرفين</h3>
+      ${myLikes.length === 0
+        ? '<p style="color:#888;text-align:center;">لا توجد مذكرات إعجاب بعد.</p>'
+        : myLikes.map(like => `
+          <div class="like-note">
+            <div class="like-note-header">
+              <div class="like-note-supervisor">👍 ${like.supervisorName}</div>
+              <div class="like-note-time">${new Date(like.createdAt).toLocaleDateString('ar-EG')}</div>
+            </div>
+            <div class="like-note-body">
+              أعجب بأدائك في المهارة:
+              <span class="like-note-skill">${SKILLS[like.skillId]?.name || 'مهارة'}</span>
+            </div>
+            <button class="trainee-like-btn ${like.traineeLikedBack ? 'liked' : ''}"
+              onclick="toggleTraineeLikeBack('${like.id}').then(()=>renderTrainee())">
+              ${like.traineeLikedBack ? '✅ تم الرد بالإعجاب' : '👍 رد بالإعجاب'}
+            </button>
+          </div>
+        `).join('')
+      }
     </div>
 
     <div class="pro-dashboard">
@@ -1284,6 +1422,7 @@ window.onload = async function() {
       await fetchTrainees();
       await fetchEvals();
       await fetchHomeworks();
+      await fetchLikes();
       renderLogin();
     }
   }, 1000);
