@@ -641,6 +641,44 @@ async function doLogin() {
   const pass = document.getElementById('loginPass').value.trim();
   if(!id || !pass) return alert('يرجى إدخال البيانات');
 
+  // 1. التحقق من المدرب
+  if ((id === COACH_USER.toLowerCase() || id === COACH_EMAIL.toLowerCase()) && pass === COACH_PASS) {
+    currentUser = { role: 'coach', name: 'الكابتن ماهر' };
+    return renderCoach();
+  }
+
+  // 2. التحقق من المشرفين (أحمد ونور) - تم إصلاح هذه الجزئية
+  if (SUPERVISOR_USERNAMES.includes(id)) {
+    // نبحث عن بيانات المشرف في قاعدة البيانات لنتأكد من كلمة المرور
+    const supervisor = localTrainees.find(t => t.username.toLowerCase() === id && t.password === pass);
+    if (supervisor) {
+      const supervisorName = id === 'ahmad' ? 'المشرف أحمد' : 'المشرف نور';
+      // توجيه المشرف إلى لوحة التحكم الخاصة به
+      currentUser = { role: 'supervisor', uid: id, name: supervisorName, username: id };
+      return renderSupervisorDashboard();
+    } else {
+      alert('❌ كلمة المرور الخاصة بالمشرف غير صحيحة.');
+      return;
+    }
+  }
+
+  // 3. التحقق من باقي المتدربين
+  const trainee = localTrainees.find(t => 
+    (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && 
+    t.password === pass
+  );
+
+  if(trainee) {
+    currentUser = { role: 'trainee', ...trainee };
+    renderTrainee();
+  } else {
+    alert('❌ بيانات الدخول غير صحيحة.');
+  }
+}
+  const id = document.getElementById('loginId').value.trim().toLowerCase(); 
+  const pass = document.getElementById('loginPass').value.trim();
+  if(!id || !pass) return alert('يرجى إدخال البيانات');
+
   if ((id === COACH_USER.toLowerCase() || id === COACH_EMAIL.toLowerCase()) && pass === COACH_PASS) {
     currentUser = { role: 'coach', name: 'الكابتن ماهر' };
     return renderCoach();
