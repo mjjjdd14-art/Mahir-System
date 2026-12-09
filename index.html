@@ -22,6 +22,8 @@ const db = getFirestore(app);
 window.firebaseDB = { db, collection, getDocs, addDoc, query, where, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.css">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
@@ -74,52 +76,14 @@ input::placeholder, textarea::placeholder { color: #999; }
 .skill-score { color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px; transition: 0.3s; background: #cc0000; }
 input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-radius: 4px; transition: 0.2s; padding: 0; }
 
-/* ================== تعديل تصميم كارت المتدرب ================== */
-.trainee-item { 
-  display: flex; 
-  flex-direction: column; 
-  padding: 15px; 
-  background: #222; 
-  border-radius: 10px; 
-  margin-bottom: 10px; 
-  border: 1px solid #333; 
-  color: #eee;
-  overflow: hidden; /* يمنع خروج أي عنصر عن الإطار */
-}
-
-.trainee-top-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  width: 100%;
-}
-
+.trainee-item { display: flex; flex-direction: column; padding: 15px; background: #222; border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; color: #eee; }
+.trainee-top-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .trainee-info { flex: 1; min-width: 0; text-align: right; }
 .trainee-name { font-weight: bold; font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trainee-age { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
 
-/* تعديل شبكة الأزرار لتكون مرنة */
-.trainee-actions-grid {
-  display: flex;
-  flex-wrap: wrap; /* يسمح للأزرار بالنزول لسطر جديد إذا ضاقت المساحة */
-  gap: 8px;
-  width: 100%;
-  justify-content: center;
-}
-.trainee-actions-grid .btn {
-  flex: 1;
-  min-width: 70px; /* أصغر عرض للزر */
-  margin: 0;
-  padding: 8px 4px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.trainee-actions-grid .btn-danger {
-  flex: 0 0 auto; /* زر الحذف لا يتمدد */
-  padding: 8px 12px;
-}
-/* =============================================================== */
+.trainee-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.trainee-actions-grid .full-width-btn { grid-column: 1 / -1; }
 
 .coach-avatar-square { width: 65px; height: 65px; border-radius: 12px; background: #ffffff; display: flex; align-items: center; justify-content: center; border: 2px dashed #cbd5e1; flex-shrink: 0; position: relative; overflow: visible; }
 .coach-avatar-square img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
@@ -281,6 +245,27 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
+<!-- نافذة قص وتأطير الصورة -->
+<div id="cropModal" class="modal">
+  <div class="modal-content" style="max-width:600px;">
+    <h3>✂️ تأطير الصورة</h3>
+    <p style="color:#ccc; font-size:12px; margin-bottom:10px;">
+      حرّك الصورة بإصبعك، وكبّر أو صغّر باستخدام الأزرار أو بعصر الإصبعين، ثم اضغط حفظ
+    </p>
+    <div style="width:100%; height:350px; background:#000; border-radius:10px; overflow:hidden; margin-bottom:15px;">
+      <img id="cropImage" style="max-width:100%; display:block;">
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px;">
+      <button class="btn btn-secondary" style="margin:0; padding:10px; font-size:18px;" onclick="cropZoom(0.1)" title="تكبير">🔍+</button>
+      <button class="btn btn-secondary" style="margin:0; padding:10px; font-size:18px;" onclick="cropZoom(-0.1)" title="تصغير">🔍−</button>
+      <button class="btn btn-secondary" style="margin:0; padding:10px; font-size:18px;" onclick="cropRotate()" title="تدوير">🔄</button>
+      <button class="btn btn-secondary" style="margin:0; padding:10px; font-size:18px;" onclick="cropReset()" title="إعادة ضبط">↺</button>
+    </div>
+    <button class="btn btn-success" onclick="saveCroppedImage(this)">💾 حفظ الصورة</button>
+    <button class="btn btn-secondary" onclick="closeCropModal()">إلغاء</button>
+  </div>
+</div>
+
 <div class="app">
   <header id="mainHeader">
     <h1 id="headerTitle">🧤 نظام حراس المرمى</h1>
@@ -333,6 +318,88 @@ let currentHwTraineeId = null;
 let currentSignHwId = null; 
 let pendingCustomImages = [];
 
+// ========== متغيرات قص الصورة ==========
+let cropperInstance = null;
+let cropCallback = null;
+let cropTargetId = null;
+let cropMode = null;
+
+function openCropModal(base64Image, callback, traineeId = null, mode = 'self') {
+  cropCallback = callback;
+  cropTargetId = traineeId;
+  cropMode = mode;
+  
+  const img = document.getElementById('cropImage');
+  img.src = base64Image;
+  document.getElementById('cropModal').style.display = 'flex';
+  
+  img.onload = function() {
+    if (cropperInstance) cropperInstance.destroy();
+    cropperInstance = new Cropper(img, {
+      aspectRatio: 1,
+      viewMode: 1,
+      dragMode: 'move',
+      autoCropArea: 0.9,
+      background: false,
+      responsive: true,
+      guides: false,
+      cropBoxMovable: false,
+      cropBoxResizable: false,
+      toggleDragModeOnDblclick: false,
+      touchDrag: true,
+      zoomOnTouch: true,
+      zoomOnWheel: true,
+      ready() {
+        const container = this.cropper.getContainerData();
+        const size = Math.min(container.width, container.height) * 0.85;
+        this.cropper.setCropBoxData({
+          left: (container.width - size) / 2,
+          top: (container.height - size) / 2,
+          width: size,
+          height: size
+        });
+      }
+    });
+  };
+}
+
+function cropZoom(ratio) {
+  if (cropperInstance) cropperInstance.zoom(ratio);
+}
+function cropRotate() {
+  if (cropperInstance) cropperInstance.rotate(90);
+}
+function cropReset() {
+  if (cropperInstance) cropperInstance.reset();
+}
+function closeCropModal() {
+  document.getElementById('cropModal').style.display = 'none';
+  if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+  cropCallback = null; cropTargetId = null; cropMode = null;
+}
+
+async function saveCroppedImage(btn) {
+  if (!cropperInstance) return;
+  btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
+  try {
+    const canvas = cropperInstance.getCroppedCanvas({
+      width: 400,
+      height: 400,
+      imageSmoothingEnabled: true,
+      imageSmoothingQuality: 'high'
+    });
+    const croppedBase64 = canvas.toDataURL('image/jpeg', 0.85);
+    
+    if (cropCallback) await cropCallback(croppedBase64, cropTargetId, cropMode);
+    closeCropModal();
+  } catch (e) {
+    console.error(e);
+    alert('❌ حدث خطأ أثناء حفظ الصورة');
+  } finally {
+    btn.innerText = '💾 حفظ الصورة'; btn.disabled = false;
+  }
+}
+
 function getScoreColor(score) {
   if (score <= 2) return '#dc3545';
   if (score <= 5) return '#ffc107';
@@ -354,10 +421,9 @@ function applyHeaderBackground() {
 const SVG_ICON = `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
 function renderAvatar(trainee, size=50) {
-  // تم إصلاح التحقق من الصورة لمنع كسر التصميم
-  if (trainee.photo && trainee.photo.trim() !== '' && !trainee.photo.includes('parentElement')) {
+  if (trainee.photo && trainee.photo.trim() !== '') {
     return `<div class="avatar" style="width:${size}px;height:${size}px; background:#f8f9fa;">
-      <img src="${trainee.photo.replace(/"/g, '&quot;')}" onerror="this.style.display='none'; this.parentElement.innerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">
+      <img src="${trainee.photo}" onerror="this.style.display='none'; this.parentElement.innerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">
     </div>`;
   }
   return `<div class="avatar" style="width:${size}px;height:${size}px; background:#f8f9fa;">${SVG_ICON}</div>`;
@@ -752,15 +818,16 @@ async function renderCoach() {
         const hwCount = localHomeworks.filter(h => h.traineeId === t.id).length;
         const passedCount = localHomeworks.filter(h => h.traineeId === t.id && h.signature && h.signature.trim() !== "").length;
         
-        // تم استخدام الدالة renderAvatar هنا لضمان عدم كسر التصميم
-        const imgHtml = renderAvatar(t, 65);
+        const imgHtml = (t.photo && t.photo.trim() !== '') 
+          ? `<img src="${t.photo}" alt="صورة" onerror="this.outerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">` 
+          : SVG_ICON;
 
         return `
         <div class="trainee-item">
           <div class="trainee-top-row">
-            <div class="coach-avatar-square" style="border:none;">
+            <div class="coach-avatar-square">
               ${imgHtml}
-              <div class="plus-badge" onclick="renderEvaluate('${t.id}')">+</div>
+              <div class="plus-badge">+</div>
             </div>
             <div class="trainee-info">
               <div class="trainee-name">${t.name ? t.name : t.username}</div>
@@ -769,10 +836,10 @@ async function renderCoach() {
           </div>
           
           <div class="trainee-actions-grid">
-            <button class="btn btn-primary" style="background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
-            <button class="btn btn-primary" style="background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
-            <button class="btn btn-secondary" style="background:#007bff;" onclick="openEditPassModal('${t.id}', '${t.username}')">🔑 كلمة المرور</button>
-            <button class="btn btn-danger" onclick="removeTrainee('${t.id}')">🗑️ حذف</button>
+            <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
+            <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
+            <button class="btn btn-secondary" style="margin:0; padding:8px; font-size:12px; background:#007bff;" onclick="openEditPassModal('${t.id}', '${t.username}')">🔑 كلمة المرور</button>
+            <button class="btn btn-danger" style="margin:0; padding:8px; font-size:12px;" onclick="removeTrainee('${t.id}')">حذف</button>
           </div>
         </div>
         
@@ -836,6 +903,8 @@ async function renderHwManage(traineeId) {
         `).join('')
       }
     </div>
+    <button class="btn btn-outline" onclick="renderCoach()" style="margin-bottom:10px">← رجوع للوحة التحكم</button>
+    <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
   `;
 }
 
@@ -944,6 +1013,8 @@ async function renderEvaluate(traineeId) {
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="coachRadarChart" style="max-height:350px"></canvas>
     </div>
+    <button class="btn btn-outline" onclick="renderCoach()" style="margin-bottom:10px">← رجوع</button>
+    <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
   `;
 
   setTimeout(() => {
@@ -985,11 +1056,13 @@ async function uploadPhotoForTrainee(event, traineeId) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = async function(e) {
+  reader.onload = function(e) {
     const base64Image = e.target.result;
-    await updateTraineeInDB(traineeId, { photo: base64Image });
-    alert('✅ تم تحديث صورة المتدرب بنجاح!');
-    renderEvaluate(traineeId);
+    openCropModal(base64Image, async (croppedBase64, targetId) => {
+      await updateTraineeInDB(targetId, { photo: croppedBase64 });
+      alert('✅ تم تحديث صورة المتدرب بنجاح!');
+      renderEvaluate(targetId);
+    }, traineeId, 'coach');
   };
   reader.readAsDataURL(file);
 }
@@ -1049,11 +1122,13 @@ async function renderSupervisorDashboard() {
       ${displayTrainees.length === 0 ? '<p style="color:#888;text-align:center;">لا يوجد متدربون.</p>' : ''}
       ${displayTrainees.map(t => {
         const likesReceived = localLikes.filter(l => l.traineeId === t.id).length;
-        const imgHtml = renderAvatar(t, 65);
+        const imgHtml = (t.photo && t.photo.trim() !== '')
+          ? `<img src="${t.photo}" onerror="this.outerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">`
+          : SVG_ICON;
         return `
         <div class="trainee-item">
           <div class="trainee-top-row">
-            <div class="coach-avatar-square" style="border:none;">${imgHtml}</div>
+            <div class="coach-avatar-square">${imgHtml}</div>
             <div class="trainee-info">
               <div class="trainee-name">${t.name ? t.name : t.username}</div>
               <div class="trainee-age">🎂 ${t.age ? t.age + ' سنة' : 'غير محدد'}</div>
@@ -1199,6 +1274,7 @@ async function renderSupervisorEvaluate(traineeId) {
         `;
       }).join('')}
     </div>
+    <button class="btn btn-outline" onclick="renderSupervisorDashboard()" style="margin-bottom:10px">← رجوع للقائمة</button>
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
   `;
 
@@ -1495,13 +1571,15 @@ async function uploadPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = async function(e) {
+  reader.onload = function(e) {
     const base64Image = e.target.result;
-    const me = currentUser;
-    me.photo = base64Image; 
-    await updateTraineeInDB(me.id, { photo: base64Image });
-    alert('✅ تم حفظ الصورة!');
-    renderTrainee();
+    openCropModal(base64Image, async (croppedBase64) => {
+      const me = currentUser;
+      me.photo = croppedBase64;
+      await updateTraineeInDB(me.id, { photo: croppedBase64 });
+      alert('✅ تم حفظ الصورة!');
+      renderTrainee();
+    }, null, 'self');
   };
   reader.readAsDataURL(file);
 }
