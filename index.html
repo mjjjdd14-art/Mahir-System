@@ -114,8 +114,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .progress-container { background: #333; border-radius: 10px; height: 20px; width: 100%; margin-top: 10px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
 .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0056b3, #00a8ff); transition: width 0.5s ease-in-out; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold; }
 
-.hw-preview { width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin-top: 10px; border: 1px solid #444; display: none; }
-
 .hw-item { background: #222; border: 1px solid #444; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
 .hw-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .hw-badge { background: #cc0000; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
@@ -282,6 +280,9 @@ const SKILLS = [
 const COACH_USER = "Mahir14"; 
 const COACH_EMAIL = "Mahir14@hotmail.com";
 const COACH_PASS = "mjr65656";
+
+// المشرفون (سيتم التعرف عليهم من خلال اسم المستخدم في قاعدة البيانات)
+const SUPERVISOR_USERNAMES = ["ahmad", "noor"];
 
 let currentUser = null;
 let localTrainees = [];
@@ -645,18 +646,18 @@ async function doLogin() {
     return renderCoach();
   }
 
-  // 2. التحقق من المشرفين (تم تبسيط الشرط لضمان العمل)
-  if (id === "ahmad" && pass === "Ah112233") {
-    currentUser = { role: 'supervisor', uid: "ahmad", name: "المشرف أحمد", username: "ahmad" };
-    return renderSupervisorDashboard();
-  }
-  
-  if (id === "noor" && pass === "No112233") {
-    currentUser = { role: 'supervisor', uid: "noor", name: "المشرف نور", username: "noor" };
-    return renderSupervisorDashboard();
+  // 2. التحقق من المشرفين (أحمد أو نور) بناءً على اسم المستخدم
+  if (SUPERVISOR_USERNAMES.includes(id)) {
+    // نبحث عن بيانات المشرف في قاعدة البيانات لنتأكد من كلمة المرور
+    const supervisor = localTrainees.find(t => t.username.toLowerCase() === id && t.password === pass);
+    if (supervisor) {
+      const supervisorName = id === 'ahmad' ? 'المشرف أحمد' : 'المشرف نور';
+      currentUser = { role: 'supervisor', uid: id, name: supervisorName, username: id };
+      return renderSupervisorDashboard();
+    }
   }
 
-  // 3. التحقق من المتدربين
+  // 3. التحقق من المتدربين (باقي الحسابات)
   const trainee = localTrainees.find(t => 
     (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && 
     t.password === pass
@@ -976,6 +977,9 @@ async function renderSupervisorDashboard() {
   await fetchTrainees();
   await fetchLikes();
 
+  // استبعاد المشرفين من قائمة المتدربين (حتى لا يظهروا في القائمة)
+  const displayTrainees = localTrainees.filter(t => !SUPERVISOR_USERNAMES.includes(t.username.toLowerCase()));
+
   document.getElementById('app').innerHTML = `
     <div class="card" style="background:#0a2540; border-right:5px solid #0d6efd;">
       <span class="supervisor-badge">مشرف</span>
@@ -985,8 +989,8 @@ async function renderSupervisorDashboard() {
 
     <div class="card" style="background:#222;">
       <h4 style="margin-bottom:15px;color:#fff;">👥 قائمة حراس المرمى</h4>
-      ${localTrainees.length === 0 ? '<p style="color:#888;text-align:center;">لا يوجد متدربون.</p>' : ''}
-      ${localTrainees.map(t => {
+      ${displayTrainees.length === 0 ? '<p style="color:#888;text-align:center;">لا يوجد متدربون.</p>' : ''}
+      ${displayTrainees.map(t => {
         const likesReceived = localLikes.filter(l => l.traineeId === t.id).length;
         const imgHtml = (t.photo && t.photo.trim() !== '')
           ? `<img src="${t.photo}" onerror="this.outerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">`
