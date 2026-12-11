@@ -168,6 +168,18 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .trainee-like-btn:hover { background: rgba(0, 168, 255, 0.15); }
 .trainee-like-btn.liked { background: #28a745; border-color: #28a745; color: #fff; }
 .trainee-like-btn.liked:hover { background: #1e7e34; }
+
+/* ========== ✅ جديد: معرض صور المتدرب (حتى 3 صور) ========== */
+.photo-strip { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; }
+.photo-slot { width: 70px; height: 70px; border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 2px dashed #555; background: #2a2a2a; transition: 0.2s; }
+.photo-slot:hover { border-color: #999; transform: scale(1.03); }
+.photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+.photo-slot.filled { border-style: solid; border-color: #444; }
+.photo-slot.is-main { border-color: #28a745; box-shadow: 0 0 10px rgba(40, 167, 69, 0.45); }
+.photo-slot.empty { font-size: 30px; color: #777; font-weight: bold; }
+.photo-slot.empty:hover { color: #fff; border-color: #fff; }
+.photo-slot .main-tag { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(40, 167, 69, 0.9); color: #fff; font-size: 9px; font-weight: bold; text-align: center; padding: 2px 0; }
+.photo-strip-hint { font-size: 11px; color: #888; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -258,6 +270,17 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   <div class="modal-content" style="background:transparent; border:none; box-shadow:none; max-width:90vw; padding:0;">
     <img id="zoomImage" src="" style="max-width:90vw; max-height:85vh; border-radius:12px; border:3px solid #fff; box-shadow:0 10px 40px rgba(0,0,0,0.8); object-fit:contain;">
     <button class="close-btn" style="margin-top:15px; max-width:200px; margin-left:auto; margin-right:auto;" onclick="closeImageZoom()">إغلاق</button>
+  </div>
+</div>
+
+<!-- ✅ جديد: نافذة خيارات الصورة (تعيين رئيسية / حذف) -->
+<div id="photoActionModal" class="modal" onclick="if(event.target===this)closePhotoAction()">
+  <div class="modal-content" style="max-width:340px;">
+    <h3 style="margin-bottom:12px;">🖼️ خيارات الصورة</h3>
+    <img id="photoActionImg" src="" style="width:100%; max-height:220px; object-fit:contain; border-radius:10px; border:2px solid #fff; margin-bottom:15px; background:#111;">
+    <button class="btn btn-success" id="photoMainBtn" onclick="confirmSetMainPhoto()">⭐ تعيين كصورة رئيسية</button>
+    <button class="btn btn-danger" onclick="confirmDeletePhoto()">🗑️ حذف الصورة</button>
+    <button class="btn btn-secondary" onclick="closePhotoAction()">إلغاء</button>
   </div>
 </div>
 
@@ -367,15 +390,28 @@ function closeImageZoom() {
 }
 
 // ✅ جديد: دوال تغيير صورة البروفايل
+// ✅ جديد: جلب صور المتدرب (يدعم الحسابات القديمة التي لديها صورة واحدة)
+function getMyPhotos(me) {
+  const u = me || currentUser;
+  if (!u) return [];
+  let list = Array.isArray(u.photos) ? u.photos.filter(p => p && String(p).trim() !== '') : [];
+  if (list.length === 0 && u.photo && String(u.photo).trim() !== '') list = [u.photo];
+  return list.slice(0, 3);
+}
+
 function onProfileAvatarClick() {
   const me = currentUser;
-  if (me && me.photo && me.photo.trim() !== '') {
+  const photos = getMyPhotos(me);
+  if (me && me.photo && String(me.photo).trim() !== '') {
     openImageZoom(me.photo);
+  } else if (photos.length > 0) {
+    openPhotoActions(0);
   } else {
     openPhotoSource();
   }
 }
 function openPhotoSource() {
+  if (getMyPhotos().length >= 3) return alert('لديك 3 صور بالفعل. احذف صورة أولاً لإضافة غيرها.');
   document.getElementById('photoSourceModal').style.display = 'flex';
 }
 function closePhotoSource() {
@@ -387,6 +423,70 @@ function pickPhotoSource(type) {
     document.getElementById('cameraInput').click();
   } else {
     document.getElementById('galleryInput').click();
+  }
+}
+
+// ✅ جديد: خيارات الصورة (تعيين كرئيسية / حذف)
+let photoActionIndex = -1;
+
+function openPhotoActions(index) {
+  const photos = getMyPhotos();
+  if (!photos[index]) return;
+  photoActionIndex = index;
+  const isMain = photos[index] === currentUser.photo;
+  const img = document.getElementById('photoActionImg');
+  if (img) img.src = photos[index];
+  const mainBtn = document.getElementById('photoMainBtn');
+  if (mainBtn) mainBtn.style.display = isMain ? 'none' : 'block';
+  document.getElementById('photoActionModal').style.display = 'flex';
+}
+
+function closePhotoAction() {
+  document.getElementById('photoActionModal').style.display = 'none';
+  photoActionIndex = -1;
+}
+
+async function confirmSetMainPhoto() {
+  if (photoActionIndex < 0) return;
+  const me = currentUser;
+  const photos = getMyPhotos(me);
+  const chosen = photos[photoActionIndex];
+  if (!chosen) return closePhotoAction();
+  const ordered = [chosen, ...photos.filter((p, i) => i !== photoActionIndex)].slice(0, 3);
+  try {
+    await updateTraineeInDB(me.id, { photos: ordered, photo: chosen });
+    me.photos = ordered;
+    me.photo = chosen;
+    closePhotoAction();
+    alert('⭐ تم تعيين الصورة كصورة رئيسية');
+    renderTrainee();
+  } catch (e) {
+    console.error(e);
+    alert('❌ حدث خطأ أثناء الحفظ');
+  }
+}
+
+async function confirmDeletePhoto() {
+  if (photoActionIndex < 0) return;
+  const me = currentUser;
+  const photos = getMyPhotos(me);
+  const removed = photos[photoActionIndex];
+  if (!removed) return closePhotoAction();
+  if (!confirm('حذف هذه الصورة نهائياً؟')) return;
+
+  const remaining = photos.filter((_, i) => i !== photoActionIndex);
+  const wasMain = removed === me.photo;
+  const newMain = wasMain ? (remaining[0] || '') : me.photo;
+  try {
+    await updateTraineeInDB(me.id, { photos: remaining, photo: newMain });
+    me.photos = remaining;
+    me.photo = newMain;
+    closePhotoAction();
+    alert('🗑️ تم حذف الصورة');
+    renderTrainee();
+  } catch (e) {
+    console.error(e);
+    alert('❌ حدث خطأ أثناء الحذف');
   }
 }
 
@@ -853,6 +953,9 @@ async function renderHwManage(traineeId) {
         `).join('')
       }
     </div>
+
+    <!-- ✅ زر رجوع سفلي (مطابق للزر العلوي) -->
+    <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderCoach()">← رجوع للوحة التحكم</button>
   `;
 }
 
@@ -957,6 +1060,9 @@ async function renderEvaluate(traineeId) {
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="coachRadarChart" style="max-height:350px"></canvas>
     </div>
+
+    <!-- ✅ زر رجوع سفلي (مطابق للزر العلوي) -->
+    <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderCoach()">← رجوع</button>
   `;
 
   setTimeout(() => {
@@ -1089,6 +1195,14 @@ async function renderSupervisorEvaluate(traineeId) {
   const myLikes = localLikes.filter(l => l.traineeId === traineeId && l.supervisorUid === currentUser.uid);
   const likeKey = (skillId) => myLikes.find(l => l.skillId === skillId);
 
+  // ✅ جديد: مؤشرات وتحليلات يراها المشرف بنفس ما يراه المتدرب
+  const scores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
+  const evaluatedCount = scores.filter(s => s > 0).length;
+  const avg = evaluatedCount ? (scores.reduce((a, b) => a + b, 0) / SKILLS.length).toFixed(1) : '0.0';
+  const rankedDesc = scores.map((s, i) => ({ i, s })).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  const top6 = rankedDesc.slice(0, 6);
+  const bottom6 = [...rankedDesc].reverse().slice(0, 6);
+
   document.getElementById('app').innerHTML = `
     <button class="btn btn-outline" onclick="renderSupervisorDashboard()" style="margin-bottom:10px">← رجوع للقائمة</button>
 
@@ -1101,6 +1215,24 @@ async function renderSupervisorEvaluate(traineeId) {
           <p style="font-size:12px; color:#aac; margin:2px 0 0 0;">العمر: ${trainee.age ? trainee.age + ' سنة' : 'غير محدد'}</p>
         </div>
       </div>
+    </div>
+
+    <!-- ✅ جديد: مؤشرات المتدرب (نفس ما يراه المتدرب) -->
+    <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+      <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
+      <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;color:#ffffff">📏 مستوى المهارات الإجمالي (عرضي)</h3>
+      <div class="progress-container"><div class="progress-bar" style="width: ${(avg / 10) * 100}%;">${avg}/10</div></div>
+    </div>
+
+    <div class="color-legend">
+      <div class="legend-item"><div class="legend-color" style="background: #dc3545;"></div> ضعيف</div>
+      <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div> جيد</div>
+      <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div> جيد جداً</div>
+      <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
     </div>
 
     <div class="card" style="background:#222;">
@@ -1128,8 +1260,198 @@ async function renderSupervisorEvaluate(traineeId) {
         `;
       }).join('')}
     </div>
+    <!-- ✅ جديد: تحليلات الأداء (نفس ما يراه المتدرب) -->
+    <div class="pro-dashboard">
+      <h3>💪 أبرز 6 مهارات متفوق بها</h3>
+      <div class="dashboard-grid">
+        <div class="radar-box">
+          <canvas id="supTop6Radar"></canvas>
+        </div>
+        <div class="bars-box">
+          ${top6.length ? top6.map(x => `
+            <div class="pro-bar-row">
+              <div class="pro-bar-header">
+                <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+                <div class="pro-bar-value">${x.s}/10</div>
+              </div>
+              <div class="pro-bar-track">
+                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
+              </div>
+            </div>
+          `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="pro-dashboard">
+      <h3>⚠️ أقل 6 مهارات تحتاج تطوير</h3>
+      <div class="dashboard-grid">
+        <div class="radar-box">
+          <canvas id="supBottom6Radar"></canvas>
+        </div>
+        <div class="bars-box">
+          ${bottom6.length ? bottom6.map(x => `
+            <div class="pro-bar-row">
+              <div class="pro-bar-header">
+                <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
+                <div class="pro-bar-value">${x.s}/10</div>
+              </div>
+              <div class="pro-bar-track">
+                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
+              </div>
+            </div>
+          `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">📊 تقييم المهارات (20 مهارة)</h3>
+      <div style="height: 600px; width: 100%;">
+        <canvas id="supHorizontalBarChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
+      <canvas id="supRadarChart" style="max-height:350px"></canvas>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;color:#ffffff">📈 تطور الأداء</h3>
+      <canvas id="supLineChart" style="max-height:200px"></canvas>
+    </div>
+
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+
+    <!-- ✅ زر رجوع سفلي (مطابق للزر العلوي) -->
+    <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderSupervisorDashboard()">← رجوع للقائمة</button>
   `;
+
+  // ✅ جديد: رسم المخططات (نفس مخططات شاشة المتدرب)
+  setTimeout(() => {
+    const proRadarOptions = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 10,
+          grid: { color: '#1e293b', circular: true },
+          angleLines: { color: '#1e293b' },
+          pointLabels: { color: '#e2e8f0', font: { size: 9, weight: 'bold' } },
+          ticks: { display: false, stepSize: 2 }
+        }
+      }
+    };
+
+    if (top6.length) {
+      new Chart(document.getElementById('supTop6Radar'), {
+        type: 'radar',
+        data: {
+          labels: top6.map(x => SKILLS[x.i].name),
+          datasets: [{
+            data: top6.map(x => x.s),
+            backgroundColor: 'rgba(40, 167, 69, 0.15)',
+            borderColor: '#28a745',
+            borderWidth: 2,
+            pointBackgroundColor: '#28a745',
+            pointBorderColor: '#fff',
+            pointRadius: 3
+          }]
+        },
+        options: proRadarOptions
+      });
+    }
+
+    if (bottom6.length) {
+      new Chart(document.getElementById('supBottom6Radar'), {
+        type: 'radar',
+        data: {
+          labels: bottom6.map(x => SKILLS[x.i].name),
+          datasets: [{
+            data: bottom6.map(x => x.s),
+            backgroundColor: 'rgba(220, 53, 69, 0.15)',
+            borderColor: '#dc3545',
+            borderWidth: 2,
+            pointBackgroundColor: '#dc3545',
+            pointBorderColor: '#fff',
+            pointRadius: 3
+          }]
+        },
+        options: proRadarOptions
+      });
+    }
+
+    new Chart(document.getElementById('supHorizontalBarChart'), {
+      type: 'bar',
+      data: {
+        labels: SKILLS.map((s, i) => `${i+1}. ${s.name}`),
+        datasets: [{
+          label: 'التقييم',
+          data: scores,
+          backgroundColor: scores.map(s => getScoreColor(s)),
+          borderRadius: 5,
+          barThickness: 15
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { min: 0, max: 10, grid: { color: '#444' }, ticks: { color: '#fff' } },
+          y: { grid: { display: false }, ticks: { color: '#fff', font: { size: 10 } } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('supRadarChart'), {
+      type: 'radar',
+      data: {
+        labels: SKILLS.map((_, i) => 'م' + (i+1)),
+        datasets: [{
+          label: 'التقييم',
+          data: scores,
+          backgroundColor: 'rgba(0, 168, 255, 0.2)',
+          borderColor: '#00a8ff',
+          borderWidth: 2,
+          pointBackgroundColor: scores.map(s => getScoreColor(s)),
+          pointBorderColor: '#fff',
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            min: 0, max: 10,
+            grid: { color: '#444' },
+            angleLines: { color: '#444' },
+            pointLabels: { color: '#fff', font: { size: 10 } },
+            ticks: { display: false }
+          }
+        }
+      }
+    });
+
+    const sessions = {};
+    evals.forEach(e => {
+      const d = new Date(e.timestamp).toLocaleDateString('ar-EG');
+      if(!sessions[d]) sessions[d] = [];
+      sessions[d].push(e.score);
+    });
+    const lineLabels = Object.keys(sessions);
+    const lineData = lineLabels.map(l => (sessions[l].reduce((a,b)=>a+b,0) / sessions[l].length).toFixed(1));
+
+    new Chart(document.getElementById('supLineChart'), {
+      type: 'line',
+      data: { labels: lineLabels.length ? lineLabels : ['لا يوجد'],
+        datasets: [{ label: 'المتوسط', data: lineData.length ? lineData : [0], borderColor: '#00a8ff', backgroundColor: 'rgba(0, 168, 255, 0.2)', fill: true, tension: 0.3 }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 10, grid: { color: '#444' }, ticks: { color: '#fff' } }, x: { grid: { color: '#444' }, ticks: { color: '#fff' } } } }
+    });
+
+  }, 100);
 }
 
 async function giveSupervisorLike(traineeId, skillId) {
@@ -1152,6 +1474,7 @@ async function renderTrainee() {
   const fresh = localTrainees.find(t => t.id === currentUser.id);
   if (fresh) currentUser = { role: 'trainee', ...fresh };
   const me = currentUser;
+  const photos = getMyPhotos(me);   // ✅ جديد: صور المتدرب (حتى 3)
 
   setHeader('ملفي الشخصي');
   applyHeaderBackground();
@@ -1187,6 +1510,20 @@ async function renderTrainee() {
           `}
           <div class="plus-badge" onclick="event.stopPropagation(); openPhotoSource()" title="تغيير الصورة">📷</div>
         </div>
+
+        <!-- ✅ جديد: معرض صور المتدرب (حتى 3 صور) -->
+        <div class="photo-strip">
+          ${[0, 1, 2].map(i => {
+            const p = photos[i];
+            if (!p) return `<div class="photo-slot empty" onclick="openPhotoSource()" title="إضافة صورة">+</div>`;
+            const isMain = p === me.photo;
+            return `<div class="photo-slot filled ${isMain ? 'is-main' : ''}" onclick="openPhotoActions(${i})" title="${isMain ? 'الصورة الرئيسية' : 'اضغط للخيارات'}">
+              <img src="${p}">
+              ${isMain ? '<div class="main-tag">رئيسية</div>' : ''}
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="photo-strip-hint">صورك (${photos.length}/3) — اضغط أي صورة لتعيينها رئيسية أو حذفها</div>
 
         ${me.name ? `<h2 style="margin-top:10px;color:#ffffff">${me.name}</h2>` : `<div class="add-name-text" onclick="openNameModal()">✏️ أضف اسمك العربي</div>`}
       </div>
@@ -1457,22 +1794,68 @@ async function renderTrainee() {
   }, 100);
 }
 
+// ✅ جديد: ضغط الصورة قبل الحفظ (حد وثيقة Firestore = 1MB، ونحتاج مساحة لـ 3 صور)
+function compressImage(file, maxSize = 800, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('failed to read file'));
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onerror = () => resolve(e.target.result);
+      img.onload = function () {
+        try {
+          let w = img.width, h = img.height;
+          const scale = Math.min(1, maxSize / Math.max(w, h));
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        } catch (err) {
+          resolve(e.target.result);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 async function uploadPhoto(event) {
-  const file = event.target.files[0];
+  const input = event.target;
+  const file = input.files && input.files[0];
+  input.value = ''; // تصفير المدخلات للسماح باختيار نفس الصورة مجدداً
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    const base64Image = e.target.result;
-    const me = currentUser;
-    me.photo = base64Image; 
-    await updateTraineeInDB(me.id, { photo: base64Image });
-    alert('✅ تم حفظ الصورة!');
+
+  const me = currentUser;
+  const photos = getMyPhotos(me);
+  if (photos.length >= 3) return alert('يمكنك إضافة 3 صور كحد أقصى. احذف صورة أولاً.');
+
+  try {
+    let base64 = await compressImage(file);
+
+    // حماية من تجاوز حجم الوثيقة
+    const totalLen = () => photos.reduce((n, p) => n + p.length, 0) + base64.length;
+    if (totalLen() > 950000) {
+      base64 = await compressImage(file, 600, 0.6);
+      if (totalLen() > 950000) {
+        return alert('❌ حجم الصور كبير جداً على قاعدة البيانات. احذف صورة قديمة أولاً.');
+      }
+    }
+
+    const updated = [...photos, base64].slice(0, 3);
+    const newMain = (me.photo && updated.includes(me.photo)) ? me.photo : updated[0];
+
+    await updateTraineeInDB(me.id, { photos: updated, photo: newMain });
+    me.photos = updated;
+    me.photo = newMain;
+    alert('✅ تم إضافة الصورة');
     renderTrainee();
-    // تصفير المدخلات للسماح باختيار نفس الصورة مجدداً
-    document.getElementById('cameraInput').value = '';
-    document.getElementById('galleryInput').value = '';
-  };
-  reader.readAsDataURL(file);
+  } catch (e) {
+    console.error(e);
+    alert('❌ تعذّر حفظ الصورة');
+  }
 }
 
 // ✅ جديد: تفعيل زر Enter لتسجيل الدخول
