@@ -24,37 +24,20 @@ window.firebaseDB = { db, collection, getDocs, addDoc, query, where, deleteDoc, 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-
 body { background: #111111; padding: 20px; color: #333; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
-
-.app { 
-  width: 100%; 
-  max-width: 500px; 
-  background: #1a1a1a; 
-  border-radius: 20px; 
-  overflow: hidden; 
-  box-shadow: 0 10px 40px rgba(255, 255, 255, 0.1); 
-  min-height: 80vh; 
-  border: 1px solid #333; 
-  transition: max-width 0.3s ease;
-}
-
+.app { width: 100%; max-width: 500px; background: #1a1a1a; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(255, 255, 255, 0.1); min-height: 80vh; border: 1px solid #333; transition: max-width 0.3s ease; }
 @media (min-width: 768px) {
   .app { max-width: 800px; }
   .skills-grid { grid-template-columns: repeat(4, 1fr); }
   .dashboard-grid { flex-direction: row; }
 }
-
 header { background: #cc0000; color: white; padding: 40px 20px; text-align: center; position: relative; background-size: cover; background-position: center; transition: 0.3s; border-bottom: 3px solid #ffffff; }
 header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 1; }
 header h1, header p { position: relative; z-index: 2; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
 header h1 { font-size: 24px; }
-
 .content { padding: 20px; }
-
 .card { background: #262626; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); color: #eee; border-right: 4px solid #ffffff; transition: 0.3s; }
 .card h3, .card h4 { color: #ffffff !important; }
-
 .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: 0.2s; }
 .btn-primary { background: #cc0000; color: white; }
 .btn-primary:hover { background: #ff0000; }
@@ -63,31 +46,25 @@ header h1 { font-size: 24px; }
 .btn-secondary { background: #444; color: white; }
 .btn-outline { background: #1a1a1a; color: #ffffff; border: 2px solid #ffffff; }
 .btn-outline:hover { background: #333; }
-
 input, select, textarea { width: 100%; padding: 12px; border: 1px solid #444; background: #333; color: white; border-radius: 8px; font-size: 15px; margin-bottom: 15px; font-family: inherit; }
 input::placeholder, textarea::placeholder { color: #999; }
-
 .skill-row { display: flex; align-items: center; gap: 10px; padding: 15px 5px; border-bottom: 1px solid #333; color: #eee; }
 .skill-num { background: #cc0000; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; flex-shrink: 0; }
 .skill-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid #cc0000; flex-shrink: 0; transition: 0.2s; }
 .skill-img:hover { transform: scale(1.05); }
 .skill-score { color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; width: 35px; text-align: center; flex-shrink: 0; font-size: 14px; transition: 0.3s; background: #cc0000; }
 input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-radius: 4px; transition: 0.2s; padding: 0; }
-
 .trainee-item { display: flex; flex-direction: column; padding: 15px; background: #222; border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; color: #eee; }
 .trainee-top-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .trainee-info { flex: 1; min-width: 0; text-align: right; }
 .trainee-name { font-weight: bold; font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trainee-age { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
-
 .trainee-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .trainee-actions-grid .full-width-btn { grid-column: 1 / -1; }
-
 .coach-avatar-square { width: 65px; height: 65px; border-radius: 12px; background: #ffffff; display: flex; align-items: center; justify-content: center; border: 2px dashed #cbd5e1; flex-shrink: 0; position: relative; overflow: visible; }
 .coach-avatar-square img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
 .coach-avatar-square svg { width: 35px; height: 35px; fill: #64748b; }
 .coach-avatar-square .plus-badge { position: absolute; bottom: -4px; right: -4px; width: 22px; height: 22px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.2); font-size: 14px; color: #64748b; font-weight: bold; border: 1px solid #cbd5e1; }
-
 .profile-avatar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; }
 .profile-avatar { width: 110px; height: 110px; border-radius: 20px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; border: 2px dashed #cbd5e1; overflow: visible; transition: 0.3s; }
 .profile-avatar:hover { border-color: #94a3b8; }
@@ -97,24 +74,19 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .profile-avatar .plus-badge:hover { transform: scale(1.1); background: #f0f0f0; }
 .add-name-text { margin-top: 15px; color: #aaa; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
 .add-name-text:hover { color: #fff; }
-
 .avatar { border-radius: 50%; background: #f8f9fa; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; overflow: hidden; flex-shrink: 0; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .avatar svg { width: 60%; height: 60%; fill: #64748b; display: block; }
-
 .stat-box { background: #222; padding: 15px; border-radius: 10px; text-align: center; flex: 1; margin: 0 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); color: #eee; border-bottom: 3px solid #ffffff; }
 .stat-box .num { font-size: 24px; font-weight: bold; color: #ffffff; }
-
 .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; padding: 20px; }
 .modal-content { background-color: #222; padding: 20px; border-radius: 15px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(255,255,255,0.1); border: 1px solid #ffffff; color: #eee; max-height: 90vh; overflow-y: auto; }
 .modal-img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 10px; margin-bottom: 15px; border: 2px solid #ffffff; }
 .modal-content h3 { color: #ffffff; margin-bottom: 10px; font-size: 20px; }
 .modal-content p { color: #ccc; font-size: 15px; line-height: 1.6; margin-bottom: 15px; }
 .close-btn { background: #cc0000; color: white; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; width: 100%; }
-
 .progress-container { background: #333; border-radius: 10px; height: 20px; width: 100%; margin-top: 10px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
 .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0056b3, #00a8ff); transition: width 0.5s ease-in-out; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold; }
-
 .hw-item { background: #222; border: 1px solid #444; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
 .hw-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .hw-badge { background: #cc0000; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
@@ -122,34 +94,27 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .hw-status.pending { background: #665500; color: #ffc107; }
 .hw-status.passed { background: #1a4d1a; color: #4dff4d; }
 .hw-sig { margin-top: 10px; padding: 10px; background: rgba(40, 167, 69, 0.15); border: 1px dashed #28a745; border-radius: 8px; color: #4dff4d; font-size: 13px; text-align: center; font-weight: bold; }
-
 .level-title { background: #000000; color: white; padding: 15px; text-align: center; border-radius: 10px; margin-bottom: 15px; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8); border: 2px solid #ffffff; }
-
 .color-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; background: #222; padding: 10px; border-radius: 8px; border: 1px solid #444; }
 .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: bold; color: #eee; }
 .legend-color { width: 15px; height: 15px; border-radius: 4px; }
-
 .pro-dashboard { background: #0f172a; border-radius: 15px; padding: 15px; border: 1px solid #1e293b; margin-bottom: 15px; position: relative; overflow: hidden; }
 .pro-dashboard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 70%); pointer-events: none; }
 .pro-dashboard h3 { color: #38bdf8 !important; text-align: center; margin-bottom: 15px; font-size: 16px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
 .dashboard-grid { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .radar-box { flex: 1.2; position: relative; height: 220px; }
 .bars-box { flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
-
 .pro-bar-row { display: flex; flex-direction: column; gap: 3px; direction: rtl; }
 .pro-bar-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .pro-bar-label { font-size: 10px; color: #e2e8f0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
 .pro-bar-value { font-size: 11px; color: #fff; font-weight: bold; background: #1e293b; padding: 1px 5px; border-radius: 4px; direction: ltr; }
 .pro-bar-track { height: 8px; background: #1e293b; border-radius: 4px; position: relative; overflow: hidden; border: 1px solid #334155; width: 100%; }
 .pro-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease-in-out; position: relative; }
-
 .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .skills-grid-item { background:#333; border:1px solid #444; border-radius:8px; padding:10px; text-align:center; cursor:pointer; transition: 0.2s; }
 .skills-grid-item:hover { transform: scale(1.02); border-color: #fff; }
 .skills-grid-item img { width:100%; height:80px; object-fit:cover; border-radius:6px; margin-bottom:5px; }
 .skills-grid-item .name { font-size:11px; font-weight:bold; color:#ffffff; }
-
-/* ========== ستايلات المشرف والإعجابات ========== */
 .supervisor-badge { display:inline-block; background:#0d6efd; color:#fff; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold; margin-bottom:8px; }
 .skill-row-supervisor { display:flex; align-items:center; gap:10px; padding:12px 5px; border-bottom:1px solid #333; color:#eee; }
 .like-btn { background: transparent; border: 2px solid #ffb800; color: #ffb800; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s; flex-shrink: 0; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -157,7 +122,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .like-btn.liked { background: #28a745; border-color: #28a745; color: #fff; }
 .like-btn.liked:hover { background: #1e7e34; }
 .like-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
 .like-note { background: linear-gradient(135deg, #332200 0%, #1a1100 100%); border: 1px solid #ffb800; border-radius: 10px; padding: 12px; margin-bottom: 10px; position: relative; }
 .like-note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .like-note-supervisor { color: #ffb800; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 5px; }
@@ -169,7 +133,7 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .trainee-like-btn.liked { background: #28a745; border-color: #28a745; color: #fff; }
 .trainee-like-btn.liked:hover { background: #1e7e34; }
 
-/* ========== ✅ جديد: معرض صور المتدرب (حتى 3 صور) ========== */
+/* ✅ جديد: معرض صور المتدرب (حتى 4 صور) */
 .photo-strip { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; }
 .photo-slot { width: 70px; height: 70px; border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 2px dashed #555; background: #2a2a2a; transition: 0.2s; }
 .photo-slot:hover { border-color: #999; transform: scale(1.03); }
@@ -180,6 +144,12 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .photo-slot.empty:hover { color: #fff; border-color: #fff; }
 .photo-slot .main-tag { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(40, 167, 69, 0.9); color: #fff; font-size: 9px; font-weight: bold; text-align: center; padding: 2px 0; }
 .photo-strip-hint { font-size: 11px; color: #888; margin-top: 8px; }
+
+/* ✅ جديد: عرض صور المتدرب للمدرب والمشرف */
+.view-photos-btn { background: #007bff; color: white; border: none; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 5px; }
+.view-photos-modal-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
+.view-photos-modal-grid img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #fff; cursor: pointer; transition: 0.2s; }
+.view-photos-modal-grid img:hover { transform: scale(1.05); }
 </style>
 </head>
 <body>
@@ -251,6 +221,27 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
     <input id="editNewPass" type="text" placeholder="كلمة المرور الجديدة">
     <button class="btn btn-success" onclick="saveNewPassword(this)">💾 حفظ التعديل</button>
     <button class="btn btn-secondary" onclick="document.getElementById('editPassModal').style.display='none'">إلغاء</button>
+  </div>
+</div>
+
+<!-- ✅ جديد: نافذة تعديل اسم المستخدم للمتدرب -->
+<div id="editUsernameModal" class="modal">
+  <div class="modal-content">
+    <h3>✏️ تعديل اسم مستخدم المتدرب</h3>
+    <p id="editUsernameOld" style="color:#ffc107; font-size:14px; font-weight:bold; margin-bottom:10px;"></p>
+    <input id="editNewUsername" type="text" placeholder="اسم المستخدم الجديد (بالإنجليزي)">
+    <button class="btn btn-success" onclick="saveNewUsername(this)">💾 حفظ التعديل</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('editUsernameModal').style.display='none'">إلغاء</button>
+  </div>
+</div>
+
+<!-- ✅ جديد: نافذة عرض صور المتدرب للمدرب/المشرف -->
+<div id="viewPhotosModal" class="modal" onclick="if(event.target===this)closeViewPhotos()">
+  <div class="modal-content" style="max-width:600px;">
+    <h3 style="margin-bottom:15px;">📸 صور المتدرب</h3>
+    <p id="viewPhotosTraineeName" style="color:#ffc107; font-size:14px; font-weight:bold; margin-bottom:15px;"></p>
+    <div id="viewPhotosGrid" class="view-photos-modal-grid"></div>
+    <button class="btn btn-secondary" style="margin-top:20px;" onclick="closeViewPhotos()">إغلاق</button>
   </div>
 </div>
 
@@ -327,8 +318,6 @@ const SKILLS = [
 const COACH_USER = "Mahir14"; 
 const COACH_EMAIL = "Mahir14@hotmail.com";
 const COACH_PASS = "mjr65656";
-
-// المشرفون
 const SUPERVISOR_USERNAMES = ["ahmad", "noor"];
 
 let currentUser = null;
@@ -378,7 +367,6 @@ function openModal(index) {
 }
 function closeModal() { document.getElementById('skillModal').style.display = 'none'; }
 
-// ✅ جديد: دوال تكبير الصور
 function openImageZoom(src) {
   if (!src || src.trim() === '') return;
   document.getElementById('zoomImage').src = src;
@@ -389,14 +377,12 @@ function closeImageZoom() {
   document.getElementById('zoomImage').src = '';
 }
 
-// ✅ جديد: دوال تغيير صورة البروفايل
-// ✅ جديد: جلب صور المتدرب (يدعم الحسابات القديمة التي لديها صورة واحدة)
 function getMyPhotos(me) {
   const u = me || currentUser;
   if (!u) return [];
   let list = Array.isArray(u.photos) ? u.photos.filter(p => p && String(p).trim() !== '') : [];
   if (list.length === 0 && u.photo && String(u.photo).trim() !== '') list = [u.photo];
-  return list.slice(0, 3);
+  return list.slice(0, 4); // ✅ التعديل: حد أقصى 4 صور
 }
 
 function onProfileAvatarClick() {
@@ -411,7 +397,7 @@ function onProfileAvatarClick() {
   }
 }
 function openPhotoSource() {
-  if (getMyPhotos().length >= 3) return alert('لديك 3 صور بالفعل. احذف صورة أولاً لإضافة غيرها.');
+  if (getMyPhotos().length >= 4) return alert('لديك 4 صور بالفعل. احذف صورة أولاً لإضافة غيرها.'); // ✅ التعديل: حد أقصى 4 صور
   document.getElementById('photoSourceModal').style.display = 'flex';
 }
 function closePhotoSource() {
@@ -426,7 +412,6 @@ function pickPhotoSource(type) {
   }
 }
 
-// ✅ جديد: خيارات الصورة (تعيين كرئيسية / حذف)
 let photoActionIndex = -1;
 
 function openPhotoActions(index) {
@@ -452,7 +437,7 @@ async function confirmSetMainPhoto() {
   const photos = getMyPhotos(me);
   const chosen = photos[photoActionIndex];
   if (!chosen) return closePhotoAction();
-  const ordered = [chosen, ...photos.filter((p, i) => i !== photoActionIndex)].slice(0, 3);
+  const ordered = [chosen, ...photos.filter((p, i) => i !== photoActionIndex)].slice(0, 4);
   try {
     await updateTraineeInDB(me.id, { photos: ordered, photo: chosen });
     me.photos = ordered;
@@ -507,6 +492,30 @@ async function saveProfile() {
     closeNameModal();
     renderTrainee();
   } catch (e) { alert('❌ حدث خطأ.'); }
+}
+
+// ✅ جديد: فتح نافذة عرض صور المتدرب للمدرب/المشرف
+function openViewPhotos(traineeId) {
+  const trainee = localTrainees.find(t => t.id === traineeId);
+  if (!trainee) return;
+  const photos = getMyPhotos(trainee);
+  
+  document.getElementById('viewPhotosTraineeName').innerText = trainee.name ? trainee.name : trainee.username;
+  const container = document.getElementById('viewPhotosGrid');
+  
+  if (photos.length === 0) {
+    container.innerHTML = '<p style="color:#888; text-align:center; width:100%;">لا توجد صور مضافة.</p>';
+  } else {
+    container.innerHTML = photos.map(p => `
+      <img src="${p}" onclick="openImageZoom('${p.replace(/'/g, "\\'")}')" title="اضغط للتكبير">
+    `).join('');
+  }
+  
+  document.getElementById('viewPhotosModal').style.display = 'flex';
+}
+
+function closeViewPhotos() {
+  document.getElementById('viewPhotosModal').style.display = 'none';
 }
 
 function openHwModal(traineeId) {
@@ -693,6 +702,39 @@ async function saveNewPassword(btn) {
   }
 }
 
+// ✅ جديد: تعديل اسم المستخدم للمتدرب
+function openEditUsernameModal(traineeId, currentUsername) {
+  currentEditTraineeId = traineeId;
+  document.getElementById('editUsernameOld').innerText = "الحالي: " + currentUsername;
+  document.getElementById('editNewUsername').value = '';
+  document.getElementById('editUsernameModal').style.display = 'flex';
+}
+
+async function saveNewUsername(btn) {
+  const newUsername = document.getElementById('editNewUsername').value.trim();
+  if (!newUsername) return alert('يرجى إدخال اسم المستخدم الجديد');
+  
+  // التحقق من عدم وجود اسم مستخدم آخر مطابق
+  if (localTrainees.find(t => t.username.toLowerCase() === newUsername.toLowerCase() && t.id !== currentEditTraineeId)) {
+    return alert('❌ اسم المستخدم مسجل مسبقاً، يرجى اختيار اسم آخر.');
+  }
+
+  btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
+  try {
+    const { db, doc, updateDoc } = window.firebaseDB;
+    await updateDoc(doc(db, "trainees", currentEditTraineeId), { username: newUsername });
+    await fetchTrainees();
+    alert('✅ تم تعديل اسم المستخدم بنجاح');
+    document.getElementById('editUsernameModal').style.display = 'none';
+    renderCoach();
+  } catch(e) {
+    console.error(e);
+    alert('❌ حدث خطأ أثناء الحفظ');
+  } finally {
+    btn.innerText = '💾 حفظ التعديل'; btn.disabled = false;
+  }
+}
+
 async function fetchSettings() {
   try {
     const { db, doc, getDoc } = window.firebaseDB;
@@ -742,7 +784,6 @@ async function updateTraineeInDB(id, data) {
   await updateDoc(doc(db, "trainees", id), data);
 }
 
-// ========== دوال الإعجابات ==========
 async function addLike(traineeId, skillId, supervisorUid, supervisorName) {
   const { db, collection, addDoc } = window.firebaseDB;
   const exists = localLikes.find(l =>
@@ -799,13 +840,11 @@ async function doLogin() {
   const pass = document.getElementById('loginPass').value.trim();
   if(!id || !pass) return alert('يرجى إدخال البيانات');
 
-  // 1. التحقق من المدرب
   if ((id === COACH_USER.toLowerCase() || id === COACH_EMAIL.toLowerCase()) && pass === COACH_PASS) {
     currentUser = { role: 'coach', name: 'الكابتن ماهر' };
     return renderCoach();
   }
 
-  // 2. التحقق من المشرفين
   if (SUPERVISOR_USERNAMES.includes(id)) {
     const supervisor = localTrainees.find(t => t.username.toLowerCase() === id && t.password === pass);
     if (supervisor) {
@@ -815,7 +854,6 @@ async function doLogin() {
     }
   }
 
-  // 3. التحقق من المتدربين
   const trainee = localTrainees.find(t => 
     (t.username.toLowerCase() === id || (t.email && t.email.toLowerCase() === id)) && 
     t.password === pass
@@ -888,7 +926,9 @@ async function renderCoach() {
           <div class="trainee-actions-grid">
             <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
             <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
-            <button class="btn btn-secondary" style="margin:0; padding:8px; font-size:12px; background:#007bff;" onclick="openEditPassModal('${t.id}', '${t.username}')">🔑 كلمة المرور</button>
+            <button class="btn btn-secondary" style="margin:0; padding:8px; font-size:12px; background:#007bff;" onclick="openViewPhotos('${t.id}')">📸 عرض الصور</button>
+            <button class="btn btn-secondary" style="margin:0; padding:8px; font-size:12px; background:#6c757d;" onclick="openEditUsernameModal('${t.id}', '${t.username}')">✏️ الاسم</button>
+            <button class="btn btn-secondary" style="margin:0; padding:8px; font-size:12px; background:#17a2b8;" onclick="openEditPassModal('${t.id}', '${t.username}')">🔑 المرور</button>
             <button class="btn btn-danger" style="margin:0; padding:8px; font-size:12px;" onclick="removeTrainee('${t.id}')">حذف</button>
           </div>
         </div>
@@ -954,7 +994,6 @@ async function renderHwManage(traineeId) {
       }
     </div>
 
-    <!-- ✅ زر رجوع سفلي (مطابق للزر العلوي) -->
     <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderCoach()">← رجوع للوحة التحكم</button>
   `;
 }
@@ -1061,7 +1100,6 @@ async function renderEvaluate(traineeId) {
       <canvas id="coachRadarChart" style="max-height:350px"></canvas>
     </div>
 
-    <!-- ✅ زر رجوع سفلي (مطابق للزر العلوي) -->
     <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderCoach()">← رجوع</button>
   `;
 
@@ -1170,6 +1208,7 @@ async function renderSupervisorDashboard() {
           </div>
           <div class="trainee-actions-grid">
             <button class="btn btn-primary full-width-btn" style="background:#0d6efd;" onclick="renderSupervisorEvaluate('${t.id}')">📊 عرض التقييم الكامل</button>
+            <button class="btn btn-secondary full-width-btn" style="background:#007bff;" onclick="openViewPhotos('${t.id}')">📸 عرض صور المتدرب</button>
           </div>
         </div>`;
       }).join('')}
@@ -1195,7 +1234,6 @@ async function renderSupervisorEvaluate(traineeId) {
   const myLikes = localLikes.filter(l => l.traineeId === traineeId && l.supervisorUid === currentUser.uid);
   const likeKey = (skillId) => myLikes.find(l => l.skillId === skillId);
 
-  // ✅ جديد: مؤشرات وتحليلات يراها المشرف بنفس ما يراه المتدرب
   const scores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
   const evaluatedCount = scores.filter(s => s > 0).length;
   const avg = evaluatedCount ? (scores.reduce((a, b) => a + b, 0) / SKILLS.length).toFixed(1) : '0.0';
@@ -1217,7 +1255,6 @@ async function renderSupervisorEvaluate(traineeId) {
       </div>
     </div>
 
-    <!-- ✅ جديد: مؤشرات المتدرب (نفس ما يراه المتدرب) -->
     <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
       <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
       <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
@@ -1260,7 +1297,6 @@ async function renderSupervisorEvaluate(traineeId) {
         `;
       }).join('')}
     </div>
-    <!-- ✅ جديد: تحليلات الأداء (نفس ما يراه المتدرب) -->
     <div class="pro-dashboard">
       <h3>💪 أبرز 6 مهارات متفوق بها</h3>
       <div class="dashboard-grid">
@@ -1324,11 +1360,9 @@ async function renderSupervisorEvaluate(traineeId) {
 
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
 
-    <!-- ✅ زر رجوع سفلي (مطابق للزر العلوي) -->
     <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderSupervisorDashboard()">← رجوع للقائمة</button>
   `;
 
-  // ✅ جديد: رسم المخططات (نفس مخططات شاشة المتدرب)
   setTimeout(() => {
     const proRadarOptions = {
       responsive: true, maintainAspectRatio: false,
@@ -1474,7 +1508,7 @@ async function renderTrainee() {
   const fresh = localTrainees.find(t => t.id === currentUser.id);
   if (fresh) currentUser = { role: 'trainee', ...fresh };
   const me = currentUser;
-  const photos = getMyPhotos(me);   // ✅ جديد: صور المتدرب (حتى 3)
+  const photos = getMyPhotos(me);
 
   setHeader('ملفي الشخصي');
   applyHeaderBackground();
@@ -1511,7 +1545,7 @@ async function renderTrainee() {
           <div class="plus-badge" onclick="event.stopPropagation(); openPhotoSource()" title="تغيير الصورة">📷</div>
         </div>
 
-        <!-- ✅ جديد: معرض صور المتدرب (حتى 3 صور) -->
+        <!-- ✅ التعديل: معرض صور المتدرب (حتى 4 صور) -->
         <div class="photo-strip">
           ${[0, 1, 2].map(i => {
             const p = photos[i];
@@ -1523,7 +1557,7 @@ async function renderTrainee() {
             </div>`;
           }).join('')}
         </div>
-        <div class="photo-strip-hint">صورك (${photos.length}/3) — اضغط أي صورة لتعيينها رئيسية أو حذفها</div>
+        <div class="photo-strip-hint">صورك (${photos.length}/4) — اضغط أي صورة لتعيينها رئيسية أو حذفها</div>
 
         ${me.name ? `<h2 style="margin-top:10px;color:#ffffff">${me.name}</h2>` : `<div class="add-name-text" onclick="openNameModal()">✏️ أضف اسمك العربي</div>`}
       </div>
@@ -1794,7 +1828,6 @@ async function renderTrainee() {
   }, 100);
 }
 
-// ✅ جديد: ضغط الصورة قبل الحفظ (حد وثيقة Firestore = 1MB، ونحتاج مساحة لـ 3 صور)
 function compressImage(file, maxSize = 800, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1825,17 +1858,16 @@ function compressImage(file, maxSize = 800, quality = 0.72) {
 async function uploadPhoto(event) {
   const input = event.target;
   const file = input.files && input.files[0];
-  input.value = ''; // تصفير المدخلات للسماح باختيار نفس الصورة مجدداً
+  input.value = '';
   if (!file) return;
 
   const me = currentUser;
   const photos = getMyPhotos(me);
-  if (photos.length >= 3) return alert('يمكنك إضافة 3 صور كحد أقصى. احذف صورة أولاً.');
+  if (photos.length >= 4) return alert('يمكنك إضافة 4 صور كحد أقصى. احذف صورة أولاً.'); // ✅ التعديل
 
   try {
     let base64 = await compressImage(file);
 
-    // حماية من تجاوز حجم الوثيقة
     const totalLen = () => photos.reduce((n, p) => n + p.length, 0) + base64.length;
     if (totalLen() > 950000) {
       base64 = await compressImage(file, 600, 0.6);
@@ -1844,7 +1876,7 @@ async function uploadPhoto(event) {
       }
     }
 
-    const updated = [...photos, base64].slice(0, 3);
+    const updated = [...photos, base64].slice(0, 4); // ✅ التعديل
     const newMain = (me.photo && updated.includes(me.photo)) ? me.photo : updated[0];
 
     await updateTraineeInDB(me.id, { photos: updated, photo: newMain });
@@ -1858,7 +1890,6 @@ async function uploadPhoto(event) {
   }
 }
 
-// ✅ جديد: تفعيل زر Enter لتسجيل الدخول
 document.addEventListener('keydown', function(e) {
   if (e.key !== 'Enter') return;
   const loginId = document.getElementById('loginId');
