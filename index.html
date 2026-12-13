@@ -22,6 +22,9 @@ const db = getFirestore(app);
 window.firebaseDB = { db, collection, getDocs, addDoc, query, where, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- ✅ جديد: مكتبة اقتصاص الصور -->
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 body { background: #111111; padding: 20px; color: #333; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
@@ -133,7 +136,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .trainee-like-btn.liked { background: #28a745; border-color: #28a745; color: #fff; }
 .trainee-like-btn.liked:hover { background: #1e7e34; }
 
-/* ✅ جديد: معرض صور المتدرب (حتى 4 صور) */
 .photo-strip { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; }
 .photo-slot { width: 70px; height: 70px; border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 2px dashed #555; background: #2a2a2a; transition: 0.2s; }
 .photo-slot:hover { border-color: #999; transform: scale(1.03); }
@@ -145,7 +147,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
 .photo-slot .main-tag { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(40, 167, 69, 0.9); color: #fff; font-size: 9px; font-weight: bold; text-align: center; padding: 2px 0; }
 .photo-strip-hint { font-size: 11px; color: #888; margin-top: 8px; }
 
-/* ✅ جديد: عرض صور المتدرب للمدرب والمشرف */
 .view-photos-btn { background: #007bff; color: white; border: none; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 5px; }
 .view-photos-modal-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
 .view-photos-modal-grid img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #fff; cursor: pointer; transition: 0.2s; }
@@ -224,7 +225,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- ✅ جديد: نافذة تعديل اسم المستخدم للمتدرب -->
 <div id="editUsernameModal" class="modal">
   <div class="modal-content">
     <h3>✏️ تعديل اسم مستخدم المتدرب</h3>
@@ -235,7 +235,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- ✅ جديد: نافذة عرض صور المتدرب للمدرب/المشرف -->
 <div id="viewPhotosModal" class="modal" onclick="if(event.target===this)closeViewPhotos()">
   <div class="modal-content" style="max-width:600px;">
     <h3 style="margin-bottom:15px;">📸 صور المتدرب</h3>
@@ -245,7 +244,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- ✅ جديد: نافذة اختيار مصدر الصورة -->
 <div id="photoSourceModal" class="modal" onclick="if(event.target===this)closePhotoSource()">
   <div class="modal-content" style="max-width:340px;">
     <h3 style="margin-bottom:15px;">📷 تغيير صورة الملف الشخصي</h3>
@@ -256,7 +254,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- ✅ جديد: نافذة تكبير الصور -->
 <div id="imageZoomModal" class="modal" onclick="if(event.target===this)closeImageZoom()">
   <div class="modal-content" style="background:transparent; border:none; box-shadow:none; max-width:90vw; padding:0;">
     <img id="zoomImage" src="" style="max-width:90vw; max-height:85vh; border-radius:12px; border:3px solid #fff; box-shadow:0 10px 40px rgba(0,0,0,0.8); object-fit:contain;">
@@ -264,7 +261,6 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- ✅ جديد: نافذة خيارات الصورة (تعيين رئيسية / حذف) -->
 <div id="photoActionModal" class="modal" onclick="if(event.target===this)closePhotoAction()">
   <div class="modal-content" style="max-width:340px;">
     <h3 style="margin-bottom:12px;">🖼️ خيارات الصورة</h3>
@@ -275,7 +271,25 @@ input[type=range] { flex: 1; margin: 0; min-width: 50px; height: 8px; border-rad
   </div>
 </div>
 
-<!-- ✅ جديد: مدخلات مخفية للكاميرا والألبوم -->
+<!-- ✅ جديد: نافذة اقتصاص الصورة -->
+<div id="cropModal" class="modal" style="z-index:2000;">
+  <div class="modal-content" style="max-width:600px; padding:15px;">
+    <h3 style="margin-bottom:10px;">✂️ تأطير الصورة</h3>
+    <p style="color:#aaa; font-size:12px; margin-bottom:10px;">حرّك الصورة بإصبعك، وكبّرها بالقرص أو بالشريط أدناه</p>
+    <div style="width:100%; height:340px; background:#000; border-radius:10px; overflow:hidden; margin-bottom:12px;">
+      <img id="cropImage" style="max-width:100%; display:block;">
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+      <span style="color:#ccc; font-size:12px;">🔍 تكبير</span>
+      <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" style="flex:1; accent-color:#28a745; margin:0;" oninput="if(window._cropper) window._cropper.zoomTo(parseFloat(this.value));">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-success" style="flex:1; margin:0;" onclick="confirmCrop()">✅ حفظ الصورة</button>
+      <button class="btn btn-secondary" style="flex:1; margin:0;" onclick="cancelCrop()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="uploadPhoto(event)">
 <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="uploadPhoto(event)">
 
@@ -382,7 +396,7 @@ function getMyPhotos(me) {
   if (!u) return [];
   let list = Array.isArray(u.photos) ? u.photos.filter(p => p && String(p).trim() !== '') : [];
   if (list.length === 0 && u.photo && String(u.photo).trim() !== '') list = [u.photo];
-  return list.slice(0, 4); // ✅ التعديل: حد أقصى 4 صور
+  return list.slice(0, 4);
 }
 
 function onProfileAvatarClick() {
@@ -397,7 +411,7 @@ function onProfileAvatarClick() {
   }
 }
 function openPhotoSource() {
-  if (getMyPhotos().length >= 4) return alert('لديك 4 صور بالفعل. احذف صورة أولاً لإضافة غيرها.'); // ✅ التعديل: حد أقصى 4 صور
+  if (getMyPhotos().length >= 4) return alert('لديك 4 صور بالفعل. احذف صورة أولاً لإضافة غيرها.');
   document.getElementById('photoSourceModal').style.display = 'flex';
 }
 function closePhotoSource() {
@@ -494,15 +508,12 @@ async function saveProfile() {
   } catch (e) { alert('❌ حدث خطأ.'); }
 }
 
-// ✅ جديد: فتح نافذة عرض صور المتدرب للمدرب/المشرف
 function openViewPhotos(traineeId) {
   const trainee = localTrainees.find(t => t.id === traineeId);
   if (!trainee) return;
   const photos = getMyPhotos(trainee);
-  
   document.getElementById('viewPhotosTraineeName').innerText = trainee.name ? trainee.name : trainee.username;
   const container = document.getElementById('viewPhotosGrid');
-  
   if (photos.length === 0) {
     container.innerHTML = '<p style="color:#888; text-align:center; width:100%;">لا توجد صور مضافة.</p>';
   } else {
@@ -510,7 +521,6 @@ function openViewPhotos(traineeId) {
       <img src="${p}" onclick="openImageZoom('${p.replace(/'/g, "\\'")}')" title="اضغط للتكبير">
     `).join('');
   }
-  
   document.getElementById('viewPhotosModal').style.display = 'flex';
 }
 
@@ -536,7 +546,6 @@ function previewCustomImages(event) {
   pendingCustomImages = [];
   const container = document.getElementById('hwImgsPreview');
   container.innerHTML = '';
-  
   files.forEach((file, idx) => {
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -562,18 +571,14 @@ async function saveHomework(btn) {
   const skillImg = document.getElementById('hwImageSelect').value;
   const note = document.getElementById('hwNote').value.trim();
   const extraNote = document.getElementById('hwExtraNote').value.trim();
-  
   if(!note) return alert('يرجى كتابة ملاحظة للواجب');
   if(!skillImg && pendingCustomImages.length === 0) return alert('يرجى اختيار صورة مهارة أو رفع صورة من هاتفك');
-
   btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
-
   try {
     let finalImages = [];
     if (skillImg) finalImages.push(skillImg);
     finalImages = finalImages.concat(pendingCustomImages);
     finalImages = finalImages.slice(0, 3);
-
     const { db, collection, addDoc } = window.firebaseDB;
     await addDoc(collection(db, "homeworks"), {
       traineeId: currentHwTraineeId,
@@ -638,32 +643,26 @@ async function doResetPassword(btn) {
   const email = document.getElementById('resetEmail').value.trim().toLowerCase();
   const pass1 = document.getElementById('resetNewPass').value.trim();
   const pass2 = document.getElementById('resetNewPass2').value.trim();
-  
   if (!username || !email || !pass1 || !pass2) return alert('يرجى تعبئة جميع الحقول');
   if (pass1.length < 4) return alert('كلمة المرور يجب أن تكون 4 أحرف على الأقل');
   if (pass1 !== pass2) return alert('كلمتا المرور غير متطابقتين');
-  
   btn.innerText = 'جاري التحقق...'; btn.disabled = true;
   try {
     const { db, collection, getDocs, query, where, doc, updateDoc } = window.firebaseDB;
     const q = query(collection(db, "trainees"), where("username", "==", username));
     const snap = await getDocs(q);
-    
     if (snap.empty) {
       alert('❌ اسم المستخدم غير موجود');
       btn.innerText = '💾 حفظ كلمة المرور'; btn.disabled = false;
       return;
     }
-    
     const traineeDoc = snap.docs[0];
     const traineeData = traineeDoc.data();
-    
     if (!traineeData.email || traineeData.email.toLowerCase() !== email) {
       alert('❌ البريد الإلكتروني لا يطابق اسم المستخدم');
       btn.innerText = '💾 حفظ كلمة المرور'; btn.disabled = false;
       return;
     }
-    
     await updateDoc(doc(db, "trainees", traineeDoc.id), { password: pass1 });
     await fetchTrainees();
     alert('✅ تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.');
@@ -686,7 +685,6 @@ function openEditPassModal(traineeId, username) {
 async function saveNewPassword(btn) {
   const newPass = document.getElementById('editNewPass').value.trim();
   if (!newPass || newPass.length < 4) return alert('كلمة المرور يجب أن تكون 4 أحرف على الأقل');
-  
   btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
   try {
     const { db, doc, updateDoc } = window.firebaseDB;
@@ -702,7 +700,6 @@ async function saveNewPassword(btn) {
   }
 }
 
-// ✅ جديد: تعديل اسم المستخدم للمتدرب
 function openEditUsernameModal(traineeId, currentUsername) {
   currentEditTraineeId = traineeId;
   document.getElementById('editUsernameOld').innerText = "الحالي: " + currentUsername;
@@ -713,12 +710,9 @@ function openEditUsernameModal(traineeId, currentUsername) {
 async function saveNewUsername(btn) {
   const newUsername = document.getElementById('editNewUsername').value.trim();
   if (!newUsername) return alert('يرجى إدخال اسم المستخدم الجديد');
-  
-  // التحقق من عدم وجود اسم مستخدم آخر مطابق
   if (localTrainees.find(t => t.username.toLowerCase() === newUsername.toLowerCase() && t.id !== currentEditTraineeId)) {
     return alert('❌ اسم المستخدم مسجل مسبقاً، يرجى اختيار اسم آخر.');
   }
-
   btn.innerText = 'جاري الحفظ...'; btn.disabled = true;
   try {
     const { db, doc, updateDoc } = window.firebaseDB;
@@ -905,11 +899,9 @@ async function renderCoach() {
       ${localTrainees.map(t => {
         const hwCount = localHomeworks.filter(h => h.traineeId === t.id).length;
         const passedCount = localHomeworks.filter(h => h.traineeId === t.id && h.signature && h.signature.trim() !== "").length;
-        
         const imgHtml = (t.photo && t.photo.trim() !== '') 
           ? `<img src="${t.photo}" alt="صورة" style="cursor:pointer;" onclick="openImageZoom('${t.photo.replace(/'/g, "\\'")}')" onerror="this.outerHTML='${SVG_ICON.replace(/'/g, "\\'")}';">` 
           : SVG_ICON;
-
         return `
         <div class="trainee-item">
           <div class="trainee-top-row">
@@ -922,7 +914,6 @@ async function renderCoach() {
               <div class="trainee-age">🎂 العمر: ${t.age ? t.age + ' سنة' : 'غير محدد'}</div>
             </div>
           </div>
-          
           <div class="trainee-actions-grid">
             <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#cc0000;" onclick="renderEvaluate('${t.id}')">تقييم</button>
             <button class="btn btn-primary" style="margin:0; padding:8px; font-size:12px; background:#28a745;" onclick="openHwModal('${t.id}')">واجب (${passedCount}/${hwCount})</button>
@@ -932,7 +923,6 @@ async function renderCoach() {
             <button class="btn btn-danger" style="margin:0; padding:8px; font-size:12px;" onclick="removeTrainee('${t.id}')">حذف</button>
           </div>
         </div>
-        
         <div style="margin: -5px 0 15px 0;">
           <button class="btn btn-outline" style="padding:8px; font-size:12px; margin:0;" onclick="renderHwManage('${t.id}')">📋 إدارة واجبات ${t.name ? t.name : t.username}</button>
         </div>
@@ -993,7 +983,6 @@ async function renderHwManage(traineeId) {
         `).join('')
       }
     </div>
-
     <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderCoach()">← رجوع للوحة التحكم</button>
   `;
 }
@@ -1012,20 +1001,16 @@ async function addTrainee(btn) {
   const email = document.getElementById('newEmail').value.trim();
   const age = document.getElementById('newAge').value.trim();
   if(!username || !password || !email || !age) return alert('يرجى تعبئة جميع الحقول');
-  
   if(localTrainees.find(t => 
     (t.username && t.username.toLowerCase() === username.toLowerCase()) || 
     (t.email && t.email.toLowerCase() === email.toLowerCase())
   )) return alert('❌ مسجل مسبقاً.');
-
   btn.innerText = 'جاري الإضافة...'; btn.disabled = true;
   try { 
     await saveTraineeToDB({ username, password, email, age, name: "", photo: "" }); 
     await renderCoach(); 
   } 
-  catch (error) { 
-    alert('حدث خطأ.'); 
-  }
+  catch (error) { alert('حدث خطأ.'); }
 }
 
 async function removeTrainee(id) {
@@ -1039,7 +1024,6 @@ async function renderEvaluate(traineeId) {
   await fetchTrainees(); 
   const trainee = localTrainees.find(u => u.id === traineeId);
   if (!trainee) { alert('المتدرب غير موجود'); return renderCoach(); }
-
   setHeader('تقييم: ' + (trainee.name ? trainee.name : trainee.username));
   applyHeaderBackground();
   await fetchEvals();
@@ -1047,14 +1031,12 @@ async function renderEvaluate(traineeId) {
   localEvals.filter(e => e.traineeId === traineeId).forEach(e => { 
     if (!lastBySkill[e.skillId] || e.timestamp > lastBySkill[e.skillId].timestamp) lastBySkill[e.skillId] = e; 
   });
-
   const currentScores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
   const evaluatedCount = currentScores.filter(s => s > 0).length;
   const avg = evaluatedCount ? (currentScores.reduce((a,b)=>a+b,0) / SKILLS.length).toFixed(1) : '0.0';
 
   document.getElementById('app').innerHTML = `
     <button class="btn btn-outline" onclick="renderCoach()" style="margin-bottom:10px">← رجوع</button>
-    
     <div class="card" style="background: #332200; border-right: 5px solid #ffc107;">
       <h4 style="margin-bottom:10px; color:#ffc107;">🔑 بيانات المتدرب</h4>
       <div style="display:flex; align-items:center; gap:12px;">
@@ -1066,17 +1048,14 @@ async function renderEvaluate(traineeId) {
         </div>
       </div>
     </div>
-
     <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
       <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
       <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:10px;color:#ffffff">📏 مستوى المهارات الإجمالي (عرضي)</h3>
       <div class="progress-container"><div class="progress-bar" style="width: ${(avg / 10) * 100}%;">${avg}/10</div></div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:5px;color:#ffffff">تقييم ${trainee.name ? trainee.name : trainee.username}</h3>
       <h4 style="margin-bottom:15px; color:#ccc; font-size:14px;">تقييم المستوى الأول للحراس (مرحلة التأسيس)</h4>
@@ -1094,18 +1073,15 @@ async function renderEvaluate(traineeId) {
         `}).join('')}
       <button class="btn btn-success" id="saveEvalBtn" style="margin-top:20px" onclick="saveEval('${traineeId}', this)">💾 حفظ التقييم أونلاين</button>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="coachRadarChart" style="max-height:350px"></canvas>
     </div>
-
     <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderCoach()">← رجوع</button>
   `;
 
   setTimeout(() => {
     const coachScores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
-
     new Chart(document.getElementById('coachRadarChart'), {
       type: 'radar',
       data: {
@@ -1187,7 +1163,6 @@ async function renderSupervisorDashboard() {
       <h3 style="margin:0;color:#fff;">${currentUser.name} 👋</h3>
       <p style="font-size:12px; color:#aac; margin-top:5px;">عرض التقييمات ووضع الإعجابات 👍 — بدون صلاحية التعديل</p>
     </div>
-
     <div class="card" style="background:#222;">
       <h4 style="margin-bottom:15px;color:#fff;">👥 قائمة حراس المرمى</h4>
       ${displayTrainees.length === 0 ? '<p style="color:#888;text-align:center;">لا يوجد متدربون.</p>' : ''}
@@ -1243,7 +1218,6 @@ async function renderSupervisorEvaluate(traineeId) {
 
   document.getElementById('app').innerHTML = `
     <button class="btn btn-outline" onclick="renderSupervisorDashboard()" style="margin-bottom:10px">← رجوع للقائمة</button>
-
     <div class="card" style="background:#0a2540; border-right:5px solid #0d6efd;">
       <div style="display:flex; align-items:center; gap:12px;">
         ${renderAvatar(trainee, 70)}
@@ -1254,24 +1228,20 @@ async function renderSupervisorEvaluate(traineeId) {
         </div>
       </div>
     </div>
-
     <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
       <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
       <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:10px;color:#ffffff">📏 مستوى المهارات الإجمالي (عرضي)</h3>
       <div class="progress-container"><div class="progress-bar" style="width: ${(avg / 10) * 100}%;">${avg}/10</div></div>
     </div>
-
     <div class="color-legend">
       <div class="legend-item"><div class="legend-color" style="background: #dc3545;"></div> ضعيف</div>
       <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div> جيد</div>
       <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div> جيد جداً</div>
       <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
     </div>
-
     <div class="card" style="background:#222;">
       <h3 style="margin-bottom:10px;color:#fff;">📊 تقييمات المهارات (20)</h3>
       <p style="font-size:12px; color:#aaa; margin-bottom:15px;">يمكنك وضع علامة إعجاب 👍 على المهارات التي أعجبتك — لا يمكنك تعديل الدرجات.</p>
@@ -1300,9 +1270,7 @@ async function renderSupervisorEvaluate(traineeId) {
     <div class="pro-dashboard">
       <h3>💪 أبرز 6 مهارات متفوق بها</h3>
       <div class="dashboard-grid">
-        <div class="radar-box">
-          <canvas id="supTop6Radar"></canvas>
-        </div>
+        <div class="radar-box"><canvas id="supTop6Radar"></canvas></div>
         <div class="bars-box">
           ${top6.length ? top6.map(x => `
             <div class="pro-bar-row">
@@ -1310,21 +1278,16 @@ async function renderSupervisorEvaluate(traineeId) {
                 <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
                 <div class="pro-bar-value">${x.s}/10</div>
               </div>
-              <div class="pro-bar-track">
-                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
-              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
       </div>
     </div>
-
     <div class="pro-dashboard">
       <h3>⚠️ أقل 6 مهارات تحتاج تطوير</h3>
       <div class="dashboard-grid">
-        <div class="radar-box">
-          <canvas id="supBottom6Radar"></canvas>
-        </div>
+        <div class="radar-box"><canvas id="supBottom6Radar"></canvas></div>
         <div class="bars-box">
           ${bottom6.length ? bottom6.map(x => `
             <div class="pro-bar-row">
@@ -1332,34 +1295,25 @@ async function renderSupervisorEvaluate(traineeId) {
                 <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
                 <div class="pro-bar-value">${x.s}/10</div>
               </div>
-              <div class="pro-bar-track">
-                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
-              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
       </div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">📊 تقييم المهارات (20 مهارة)</h3>
-      <div style="height: 600px; width: 100%;">
-        <canvas id="supHorizontalBarChart"></canvas>
-      </div>
+      <div style="height: 600px; width: 100%;"><canvas id="supHorizontalBarChart"></canvas></div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="supRadarChart" style="max-height:350px"></canvas>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:10px;color:#ffffff">📈 تطور الأداء</h3>
       <canvas id="supLineChart" style="max-height:200px"></canvas>
     </div>
-
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
-
     <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderSupervisorDashboard()">← رجوع للقائمة</button>
   `;
 
@@ -1533,7 +1487,6 @@ async function renderTrainee() {
 
   document.getElementById('app').innerHTML = `
     <div class="level-title">🏆 المستوى الأول - مرحلة التأسيس</div>
-
     <div class="card" style="text-align:center; border-top: 5px solid #28a745; background:#222;">
       <div class="profile-avatar-container">
         <div class="profile-avatar" onclick="onProfileAvatarClick()">
@@ -1544,8 +1497,6 @@ async function renderTrainee() {
           `}
           <div class="plus-badge" onclick="event.stopPropagation(); openPhotoSource()" title="تغيير الصورة">📷</div>
         </div>
-
-        <!-- ✅ التعديل: معرض صور المتدرب (حتى 4 صور) -->
         <div class="photo-strip">
           ${[0, 1, 2].map(i => {
             const p = photos[i];
@@ -1558,33 +1509,26 @@ async function renderTrainee() {
           }).join('')}
         </div>
         <div class="photo-strip-hint">صورك (${photos.length}/4) — اضغط أي صورة لتعيينها رئيسية أو حذفها</div>
-
         ${me.name ? `<h2 style="margin-top:10px;color:#ffffff">${me.name}</h2>` : `<div class="add-name-text" onclick="openNameModal()">✏️ أضف اسمك العربي</div>`}
       </div>
-      
       <p style="font-size:12px;color:#aaa">العمر: ${me.age ? me.age + ' سنة' : 'غير محدد'}</p>
       <hr style="margin: 15px 0; border:0; border-top:1px solid #444">
       ${me.name ? `<button class="btn btn-outline" onclick="openNameModal()">⚙️ تعديل الاسم</button>` : ''}
     </div>
-
     <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
       <div class="stat-box"><div class="num">${avg}</div><div style="font-size:11px;color:#aaa">المتوسط العام</div></div>
       <div class="stat-box"><div class="num">${evaluatedCount}/20</div><div style="font-size:11px;color:#aaa">مهارات تم تقييمها</div></div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:10px;color:#ffffff">📏 مستوى المهارات الإجمالي (عرضي)</h3>
       <div class="progress-container"><div class="progress-bar" style="width: ${(avg / 10) * 100}%;">${avg}/10</div></div>
     </div>
-
     <div class="color-legend">
       <div class="legend-item"><div class="legend-color" style="background: #dc3545;"></div> ضعيف</div>
       <div class="legend-item"><div class="legend-color" style="background: #ffc107;"></div> جيد</div>
       <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div> جيد جداً</div>
       <div class="legend-item"><div class="legend-color" style="background: #00a8ff;"></div> ممتاز</div>
     </div>
-
-    <!-- مذكرات الإعجاب من المشرفين -->
     <div class="card" style="border-right:5px solid #ffb800; background:#1a1100;">
       <h3 style="margin-bottom:15px;color:#ffb800;">👍 مذكرات إعجاب المشرفين</h3>
       ${myLikes.length === 0
@@ -1607,13 +1551,10 @@ async function renderTrainee() {
         `).join('')
       }
     </div>
-
     <div class="pro-dashboard">
       <h3>💪 أبرز 6 مهارات متفوق بها</h3>
       <div class="dashboard-grid">
-        <div class="radar-box">
-          <canvas id="top6Radar"></canvas>
-        </div>
+        <div class="radar-box"><canvas id="top6Radar"></canvas></div>
         <div class="bars-box">
           ${top6.length ? top6.map(x => `
             <div class="pro-bar-row">
@@ -1621,21 +1562,16 @@ async function renderTrainee() {
                 <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
                 <div class="pro-bar-value">${x.s}/10</div>
               </div>
-              <div class="pro-bar-track">
-                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
-              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
       </div>
     </div>
-
     <div class="pro-dashboard">
       <h3>⚠️ أقل 6 مهارات تحتاج تطوير</h3>
       <div class="dashboard-grid">
-        <div class="radar-box">
-          <canvas id="bottom6Radar"></canvas>
-        </div>
+        <div class="radar-box"><canvas id="bottom6Radar"></canvas></div>
         <div class="bars-box">
           ${bottom6.length ? bottom6.map(x => `
             <div class="pro-bar-row">
@@ -1643,27 +1579,20 @@ async function renderTrainee() {
                 <div class="pro-bar-label" title="${SKILLS[x.i].name}">${SKILLS[x.i].name}</div>
                 <div class="pro-bar-value">${x.s}/10</div>
               </div>
-              <div class="pro-bar-track">
-                <div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div>
-              </div>
+              <div class="pro-bar-track"><div class="pro-bar-fill" style="width: ${(x.s / 10) * 100}%; background: ${getScoreColor(x.s)};"></div></div>
             </div>
           `).join('') : '<p style="color:#888;text-align:center;">لا توجد تقييمات.</p>'}
         </div>
       </div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">📊 تقييم المهارات (20 مهارة)</h3>
-      <div style="height: 600px; width: 100%;">
-        <canvas id="horizontalBarChart"></canvas>
-      </div>
+      <div style="height: 600px; width: 100%;"><canvas id="horizontalBarChart"></canvas></div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">🕸️ مخطط الرادار (المهارات الـ 20)</h3>
       <canvas id="radarChart" style="max-height:350px"></canvas>
     </div>
-
     <div class="card" style="border-right: 5px solid #ffc107;">
       <h3 style="margin-bottom:15px;color:#ffc107">📝 الواجبات المنزلية</h3>
       ${myHomeworks.length === 0 ? '<p style="color:#888;text-align:center;">لا توجد واجبات حالياً.</p>' : 
@@ -1682,7 +1611,6 @@ async function renderTrainee() {
         `).join('')
       }
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:15px;color:#ffffff">📸 المهارات التوضيحية</h3>
       <p style="font-size:12px;color:#aaa;margin-bottom:10px;">اضغط على أي مهارة لعرض الصورة والشرح وتكبيرها</p>
@@ -1695,7 +1623,6 @@ async function renderTrainee() {
         `).join('')}
       </div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:10px;color:#ffffff">📈 تطور الأداء</h3>
       <canvas id="lineChart" style="max-height:200px"></canvas>
@@ -1855,6 +1782,9 @@ function compressImage(file, maxSize = 800, quality = 0.72) {
   });
 }
 
+// ✅ معدّل: فتح نافذة الاقتصاص بدلاً من الحفظ المباشر
+let _cropFile = null;
+
 async function uploadPhoto(event) {
   const input = event.target;
   const file = input.files && input.files[0];
@@ -1863,31 +1793,79 @@ async function uploadPhoto(event) {
 
   const me = currentUser;
   const photos = getMyPhotos(me);
-  if (photos.length >= 4) return alert('يمكنك إضافة 4 صور كحد أقصى. احذف صورة أولاً.'); // ✅ التعديل
+  if (photos.length >= 4) return alert('يمكنك إضافة 4 صور كحد أقصى. احذف صورة أولاً.');
 
+  _cropFile = file;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = document.getElementById('cropImage');
+    img.src = e.target.result;
+    document.getElementById('cropZoom').value = 1;
+    document.getElementById('cropModal').style.display = 'flex';
+
+    img.onload = function() {
+      if (window._cropper) { window._cropper.destroy(); window._cropper = null; }
+      window._cropper = new Cropper(img, {
+        aspectRatio: 1,
+        viewMode: 1,
+        dragMode: 'move',
+        autoCropArea: 1,
+        background: false,
+        guides: true,
+        cropBoxMovable: true,
+        cropBoxResizable: true,
+        toggleDragModeOnDblclick: false,
+        responsive: true,
+        checkOrientation: true,
+      });
+    };
+  };
+  reader.readAsDataURL(file);
+}
+
+async function confirmCrop() {
+  if (!window._cropper || !_cropFile) return cancelCrop();
   try {
-    let base64 = await compressImage(file);
-
+    const canvas = window._cropper.getCroppedCanvas({
+      width: 800,
+      height: 800,
+      imageSmoothingEnabled: true,
+      imageSmoothingQuality: 'high',
+    });
+    let base64 = canvas.toDataURL('image/jpeg', 0.75);
+    const me = currentUser;
+    const photos = getMyPhotos(me);
     const totalLen = () => photos.reduce((n, p) => n + p.length, 0) + base64.length;
     if (totalLen() > 950000) {
-      base64 = await compressImage(file, 600, 0.6);
+      base64 = canvas.toDataURL('image/jpeg', 0.55);
       if (totalLen() > 950000) {
-        return alert('❌ حجم الصور كبير جداً على قاعدة البيانات. احذف صورة قديمة أولاً.');
+        cancelCrop();
+        return alert('❌ حجم الصور كبير جداً. احذف صورة قديمة أولاً.');
       }
     }
-
-    const updated = [...photos, base64].slice(0, 4); // ✅ التعديل
+    const updated = [...photos, base64].slice(0, 4);
     const newMain = (me.photo && updated.includes(me.photo)) ? me.photo : updated[0];
-
     await updateTraineeInDB(me.id, { photos: updated, photo: newMain });
     me.photos = updated;
     me.photo = newMain;
-    alert('✅ تم إضافة الصورة');
+    cancelCrop();
+    alert('✅ تم حفظ الصورة بعد التأطير');
     renderTrainee();
   } catch (e) {
     console.error(e);
     alert('❌ تعذّر حفظ الصورة');
+    cancelCrop();
   }
+}
+
+function cancelCrop() {
+  document.getElementById('cropModal').style.display = 'none';
+  if (window._cropper) {
+    window._cropper.destroy();
+    window._cropper = null;
+  }
+  document.getElementById('cropImage').src = '';
+  _cropFile = null;
 }
 
 document.addEventListener('keydown', function(e) {
