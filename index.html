@@ -1191,7 +1191,7 @@ async function renderSupervisorDashboard() {
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
   `;
 }
-<button class="btn btn-primary" style="background:#ffb800; color:#000; font-weight:bold;" onclick="renderAllTraineesRanking()">🏆 التقييم العام لكل المتدربين</button>
+
 async function renderSupervisorEvaluate(traineeId) {
   setHeader('تقييم المتدرب');
   applyHeaderBackground();
@@ -1313,7 +1313,6 @@ async function renderSupervisorEvaluate(traineeId) {
       <h3 style="margin-bottom:10px;color:#ffffff">📈 تطور الأداء</h3>
       <canvas id="supLineChart" style="max-height:200px"></canvas>
     </div>
-    <button class="btn btn-primary" style="background:#ffb800; color:#000; font-weight:bold;" onclick="renderAllTraineesRanking()">🏆 التقييم العام لكل المتدربين</button>
     <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
     <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="renderSupervisorDashboard()">← رجوع للقائمة</button>
   `;
@@ -1455,98 +1454,6 @@ async function removeSupervisorLike(likeId, traineeId) {
   if (!confirm('هل تريد إزالة الإعجاب؟')) return;
   await removeLike(likeId);
   renderSupervisorEvaluate(traineeId);
-}
-// ===================== شاشة التقييم العام (كل المتدربين) =====================
-async function renderAllTraineesRanking() {
-  setHeader('🏆 التقييم العام لكل المتدربين');
-  applyHeaderBackground();
-  await fetchTrainees();
-  await fetchEvals();
-
-  const displayTrainees = localTrainees.filter(
-    t => !SUPERVISOR_USERNAMES.includes((t.username || '').toLowerCase())
-  );
-
-  const ranked = displayTrainees.map(t => {
-    const evals = localEvals.filter(e => e.traineeId === t.id);
-    const lastBySkill = {};
-    evals.forEach(e => {
-      if (!lastBySkill[e.skillId] || e.timestamp > lastBySkill[e.skillId].timestamp) {
-        lastBySkill[e.skillId] = e;
-      }
-    });
-    const scores = SKILLS.map((_, i) => lastBySkill[i] ? lastBySkill[i].score : 0);
-    const evaluatedCount = scores.filter(s => s > 0).length;
-    const avg = evaluatedCount
-      ? (scores.reduce((a, b) => a + b, 0) / SKILLS.length).toFixed(1)
-      : '0.0';
-    return { trainee: t, avg: parseFloat(avg), evaluatedCount };
-  }).sort((a, b) => b.avg - a.avg);
-
-  const medal = (idx) => {
-    if (idx === 0) return '🥇';
-    if (idx === 1) return '🥈';
-    if (idx === 2) return '🥉';
-    return `#${idx + 1}`;
-  };
-
-  document.getElementById('app').innerHTML = `
-    <div class="level-title">🏆 لوحة التقييم العام — تحفيز المتدربين</div>
-    <div class="card" style="background:#0a2540; border-right:5px solid #ffb800; text-align:center;">
-      <p style="color:#ffb800; font-size:13px; margin:0;">
-        💡 ترتيب المتدربين حسب المعدل العام من 20 مهارة — تنافس وارتقِ!
-      </p>
-    </div>
-
-    ${ranked.length === 0
-      ? '<div class="card"><p style="color:#888;text-align:center;">لا يوجد متدربون بعد.</p></div>'
-      : ranked.map((item, idx) => {
-          const t = item.trainee;
-          const isMe = currentUser && currentUser.id === t.id;
-          const imgHtml = (t.photo && t.photo.trim() !== '')
-            ? `<img src="${t.photo}" style="cursor:pointer;" onclick="openImageZoom('${t.photo.replace(/'/g, "\\'")}')">`
-            : SVG_ICON;
-          const avgColor = item.avg >= 8 ? '#00a8ff' : item.avg >= 6 ? '#28a745' : item.avg >= 4 ? '#ffc107' : '#dc3545';
-          return `
-            <div class="card" style="background:${isMe ? '#0a2540' : '#222'}; border-right:5px solid ${isMe ? '#ffb800' : avgColor}; position:relative;">
-              <div style="display:flex; align-items:center; gap:14px;">
-                <div class="coach-avatar-square" style="width:75px; height:75px;">
-                  ${imgHtml}
-                </div>
-                <div style="flex:1; min-width:0; text-align:right;">
-                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-                    <span style="font-size:20px;">${medal(idx)}</span>
-                    <span style="font-weight:bold; font-size:16px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                      ${t.name ? t.name : t.username}
-                      ${isMe ? '<span style="color:#ffb800; font-size:11px;">(أنت)</span>' : ''}
-                    </span>
-                  </div>
-                  <div style="font-size:12px; color:#aaa; margin-bottom:8px;">
-                    🎂 ${t.age ? t.age + ' سنة' : 'غير محدد'} — تم تقييم ${item.evaluatedCount}/20 مهارة
-                  </div>
-                  <div class="progress-container" style="margin-top:5px;">
-                    <div class="progress-bar" style="width:${(item.avg / 10) * 100}%; background:linear-gradient(90deg, ${avgColor}, ${avgColor}dd);">
-                      ${item.avg}/10
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('')
-    }
-<button class="btn btn-primary" style="background:#ffb800; color:#000; font-weight:bold;" onclick="renderAllTraineesRanking()">🏆 التقييم العام لكل المتدربين</button>
-    <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
-    <button class="btn btn-outline" style="margin-top:5px; margin-bottom:20px;" onclick="goBackFromRanking()">← رجوع</button>
-  `;
-}
-
-function goBackFromRanking() {
-  if (!currentUser) return renderLogin();
-  if (currentUser.role === 'coach') return renderCoach();
-  if (currentUser.role === 'supervisor') return renderSupervisorDashboard();
-  if (currentUser.role === 'trainee') return renderTrainee();
-  renderLogin();
 }
 
 // ===================== شاشة المتدرب =====================
